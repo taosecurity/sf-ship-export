@@ -62,12 +62,14 @@ public class Sandbox : IDisposable
     /// <summary>The folder's text files and plugins, and the log, must not name the character, the save or the Windows account.</summary>
     public void NothingPrivateIn(string folder)
     {
-        string[] secrets = [Pilot, "Quill", "Save12_", Environment.UserName.Length > 3 ? Environment.UserName : Pilot];
+        // The account's name is looked for as it is written: GitHub's Linux account is "runner", and a made-up ship is "Star Runner".
+        (string Word, StringComparison How)[] secrets = [(Pilot, StringComparison.OrdinalIgnoreCase), ("Quill", StringComparison.OrdinalIgnoreCase),
+            ("Save12_", StringComparison.OrdinalIgnoreCase), (Environment.UserName.Length > 3 ? Environment.UserName : Pilot, StringComparison.Ordinal)];
         foreach (var file in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Where(f => !f.EndsWith(".zip")))
         {
             var bytes = ReadShared(file);
             foreach (var text in new[] { System.Text.Encoding.UTF8.GetString(bytes), System.Text.Encoding.Unicode.GetString(bytes) })
-                foreach (var s in secrets) Assert.False(text.Contains(s, StringComparison.OrdinalIgnoreCase), $"{Path.GetFileName(file)} has \"{s}\"");
+                foreach (var (s, how) in secrets) Assert.False(text.Contains(s, how), $"{Path.GetFileName(file)} has \"{s}\"");
         }
     }
 

@@ -1,0 +1,105 @@
+SF Ship Export
+Copyright (C) 2026 Richard Bejtlich
+
+SF Ship Export is free software: you can redistribute it and/or modify it under the terms of the GNU
+General Public License version 3, as published by the Free Software Foundation (see LICENSE). It comes with no
+warranty.
+
+It holds no Bethesda game files or game code, and no code from another ship tool. The code that reads and writes ships is
+our own work. The Read Me says how we proved the save layout, and whom we thank.
+
+Code reused from other projects
+-------------------------------
+
+sf-mod-check, by Richard Bejtlich, GPL-3.0 (https://github.com/taosecurity/sf-mod-check).
+    Archive reading and the check of a built mod, unchanged, in vendor/sf-mod-check. Its own NOTICE there applies to
+    those files.
+
+sf-save-reader, by Richard Bejtlich, MIT (https://github.com/taosecurity/sf-save-reader).
+    Save reading, unchanged, in vendor/sf-save-reader, with its license.
+
+SF Content Explorer, by Richard Bejtlich, GPL-3.0. Window, settings, logging and packaging code.
+
+sf-pex-tools, by Richard Bejtlich, MIT (https://github.com/taosecurity/sf-pex-tools).
+    The way the pictures are drawn, rewritten in C#. The license is the one below, with the year 2026.
+
+Chakra Petch Medium, the font of the pictures and the movie: Copyright 2018 The Chakra Petch Project Authors
+    (https://github.com/m4rc1e/Chakra-Petch), SIL Open Font License 1.1 (licenses/ChakraPetch-OFL.txt). Unchanged.
+
+BejView, by Richard Bejtlich, MIT (https://github.com/taosecurity/BejView).
+    Window code. Its license follows.
+
+MIT License
+
+Copyright (c) 2025 Richard Bejtlich
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Libraries in the program
+------------------------
+
+The downloads hold these libraries from nuget.org, unchanged, and the .NET runtime. Each line names the package, its
+authors' copyright line, and its license.
+
+GNU General Public License version 3 (the text is in LICENSE):
+    GameFinder.Common, GameFinder.RegistryUtils, GameFinder.StoreHandlers.GOG, GameFinder.StoreHandlers.Steam,
+        GameFinder.StoreHandlers.Xbox, GameFinder.Wine, by erri120 (https://github.com/erri120/GameFinder)
+    Loqui, by Noggog (https://github.com/Noggog/Loqui)
+    Mutagen.Bethesda.Core, Mutagen.Bethesda.Kernel, Mutagen.Bethesda.Starfield, by Noggog
+        (https://github.com/Mutagen-Modding/Mutagen)
+    NexusMods.Paths, by Nexus Mods (https://github.com/Nexus-Mods/NexusMods.Paths)
+    Noggog.CSharpExt, by Noggog (https://github.com/Noggog/CSharpExt)
+    Reloaded.Memory, by Sewer56; the parts it took from the Microsoft Community Toolkit are under the MIT license
+        (https://github.com/Reloaded-Project/Reloaded.Memory)
+    Taosecurity.Starfield.BuildKit, by Richard Bejtlich (https://github.com/taosecurity/BuildKit)
+
+MIT license (the text is in licenses/MIT.txt, with these copyright lines):
+    Avalonia, Avalonia.Desktop, Avalonia.FreeDesktop, Avalonia.FreeDesktop.AtSpi, Avalonia.HarfBuzz, Avalonia.Native,
+        Avalonia.Remote.Protocol, Avalonia.Skia, Avalonia.Themes.Fluent, Avalonia.Wayland, Avalonia.Win32,
+        Avalonia.X11: Copyright 2013-2026 (c) The AvaloniaUI Project
+    DynamicData: Copyright (c) Roland Pheasant 2011-2026
+    FluentResults: Copyright 2022 (c) Michael Altmann. All rights reserved.
+    ini-parser-netstandard: Copyright (c) 2008 Ricardo Amores Hernández
+    K4os.Compression.LZ4, K4os.Compression.LZ4.Streams, K4os.Hash.xxHash: Copyright (c) 2017 Milosz Krajewski
+    MicroCom.Runtime: Copyright 2021 (c) Nikita Tsukanov
+    Microsoft.Extensions.DependencyInjection.Abstractions, Microsoft.Extensions.Logging.Abstractions:
+        Copyright (c) Microsoft Corporation. All rights reserved.
+    NWayland: Copyright (c) 2014 Steven Kirk
+    OneOf: Copyright (c) 2016 Harry McIntyre
+    SharpCompress: Copyright (c) 2025 Adam Hathcock
+    SharpZipLib (its file is ICSharpCode.SharpZipLib): Copyright (c) 2000-2022 SharpZipLib Contributors
+    StrongInject: Copyright (c) 2020 Yair Halberstadt
+    System.IO.Abstractions, TestableIO.System.IO.Abstractions, TestableIO.System.IO.Abstractions.Wrappers:
+        Copyright (c) Tatham Oddie & friends 2010-2026
+    System.Reactive: Copyright (c) .NET Foundation and Contributors.
+    Testably.Abstractions.FileSystem.Interface: Copyright (c) 2024-2026 Testably
+    Tmds.DBus.Protocol: Copyright (c) Tom Deseyn
+    TransparentValueObjects.Abstractions: Copyright (c) 2023 erri120
+    ValveKeyValue: Copyright (c) ValveKeyValue Contributors
+
+SkiaSharp, SkiaSharp.NativeAssets.Win32, SkiaSharp.NativeAssets.Linux, HarfBuzzSharp,
+HarfBuzzSharp.NativeAssets.Win32, HarfBuzzSharp.NativeAssets.Linux, by Microsoft: MIT license
+    (licenses/SkiaSharp-HarfBuzzSharp-LICENSE.txt). The Skia and HarfBuzz code inside them, and what those use, is
+    under the licenses in licenses/SkiaSharp-HarfBuzzSharp-THIRD-PARTY-NOTICES.txt.
+
+Avalonia.Angle.Windows.Natives (Windows only): ANGLE, Copyright 2018 The ANGLE Project Authors, BSD 3-clause license
+    (licenses/ANGLE-LICENSE.txt).
+
+The .NET runtime, also inside the terminal helper: Copyright (c) .NET Foundation and Contributors, MIT license
+    (licenses/dotnet-LICENSE.txt, and licenses/dotnet-THIRD-PARTY-NOTICES.txt for what it uses).

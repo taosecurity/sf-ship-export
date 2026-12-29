@@ -1,0 +1,17 @@
+<Project>
+  <!-- Shared settings for every project in this repo. -->
+  <PropertyGroup>
+    <Version>0.1.2</Version>
+    <Authors>Richard Bejtlich</Authors>
+    <Copyright>Copyright (c) Richard Bejtlich</Copyright>
+    <!-- The product name: here and in ProductInfo.Name, nowhere else. -->
+    <Product>SF Ship Export</Product>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>

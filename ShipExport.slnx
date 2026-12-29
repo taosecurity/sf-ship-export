@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SfModCheck.Snapshot/SfModCheck.Snapshot.csproj" />
+    <Project Path="src/SfSaveReader.Snapshot/SfSaveReader.Snapshot.csproj" />
+    <Project Path="src/ShipExport.App/ShipExport.App.csproj" />
+    <Project Path="src/ShipExport.Core/ShipExport.Core.csproj" />
+    <Project Path="src/ShipExport.Launcher/ShipExport.Launcher.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ShipExport.Tests/ShipExport.Tests.csproj" />
+  </Folder>
+</Solution>

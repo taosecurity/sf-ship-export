@@ -1,0 +1,192 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:core="using:ShipExport.Core"
+        xmlns:app="using:ShipExport.App"
+        x:Class="ShipExport.App.MainWindow"
+        Width="1200" Height="800" MinWidth="500" MinHeight="300">
+  <Window.Styles>
+    <Style Selector="ListBox.dense ListBoxItem">
+      <Setter Property="Padding" Value="{DynamicResource RowPadding}" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
+    <Style Selector="CheckBox.row">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <!-- the theme's box asks for a row of 32 -->
+      <Setter Property="Margin" Value="0,-6,8,-6" />
+    </Style>
+    <Style Selector="app|ColumnGrid.off TextBlock">
+      <Setter Property="Opacity" Value="0.6" />
+    </Style>
+    <Style Selector="ListBoxItem:selected app|ColumnGrid.off TextBlock">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="ListBox#Ships ListBoxItem:nth-child(odd)">
+      <Setter Property="Background" Value="{DynamicResource Zebra}" />
+    </Style>
+    <!-- the tabs stand on the ship's strip, and what they show on the window's own color -->
+    <Style Selector="TabControl#Tabs /template/ ContentPresenter#PART_SelectedContentHost">
+      <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundAltHighBrush}" />
+      <Setter Property="Margin" Value="0" />
+    </Style>
+  </Window.Styles>
+
+  <DockPanel>
+    <Menu DockPanel.Dock="Top">
+      <MenuItem x:Name="FileMenu" Header="_File">
+        <MenuItem x:Name="OpenMine" Header="Open _my saves (the game's save folder)" />
+        <MenuItem x:Name="OpenFiles" Header="Open save files or _ship files..." />
+        <MenuItem x:Name="OpenFolder" Header="Open a _folder of saves or ship files..." />
+        <Separator />
+        <MenuItem x:Name="OpenProject" Header="Open a ship mod _project..." />
+        <Separator />
+        <MenuItem x:Name="Exit" Header="E_xit" InputGesture="Ctrl+Q" />
+      </MenuItem>
+      <MenuItem x:Name="ExportMenu" Header="_Export">
+        <MenuItem x:Name="ExportShips" Header="The checked ships as _ship files..." />
+        <MenuItem x:Name="ExportPictures" Header="The shown ship's _renders (pictures)..." />
+        <MenuItem x:Name="ExportMovie" Header="The shown ship's _movie..." />
+        <MenuItem x:Name="ExportDecks" Header="The shown ship's _deck plans..." />
+      </MenuItem>
+      <MenuItem x:Name="ModMenu" Header="_Mod">
+        <MenuItem x:Name="NewMod" Header="_New mod from the checked ships..." />
+        <MenuItem x:Name="AddToMod" Header="_Add the checked ships to a mod project..." />
+      </MenuItem>
+      <MenuItem x:Name="ViewMenu" Header="_View">
+        <MenuItem x:Name="DarkTheme" Header="_Dark theme" ToggleType="CheckBox" />
+        <MenuItem x:Name="FontsAndSpacing" Header="_Fonts and spacing..." />
+      </MenuItem>
+      <MenuItem x:Name="SettingsMenu" Header="_Settings">
+        <MenuItem x:Name="PickData" Header="The game's _Data folder..." />
+        <MenuItem x:Name="PickExplorer" Header="SF _Content Explorer..." />
+      </MenuItem>
+      <MenuItem x:Name="HelpMenu" Header="_Help">
+        <MenuItem x:Name="OpenHelp" Header="_Help" InputGesture="F1" />
+        <MenuItem x:Name="OpenReadMe" Header="_Read Me" />
+        <MenuItem x:Name="OpenLogFile" Header="Open the _log file" />
+        <MenuItem x:Name="OpenSettingsFolder" Header="Open the _settings folder" />
+        <Separator />
+        <MenuItem x:Name="OpenCredits" Header="_Credits" />
+        <MenuItem x:Name="OpenAbout" Header="_About SF Ship Export" />
+      </MenuItem>
+    </Menu>
+
+    <!-- the bar has a width of its own (its theme asks for 200 at least), so a long text can't push it over the button -->
+    <Grid x:Name="Busy" DockPanel.Dock="Top" ColumnDefinitions="*,200,Auto" IsVisible="False" Margin="8,4">
+      <TextBlock x:Name="BusyText" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0" />
+      <ProgressBar x:Name="BusyBar" Grid.Column="1" Maximum="1" VerticalAlignment="Center" />
+      <Button x:Name="CancelButton" Grid.Column="2" Content="Cancel" Margin="8,0,0,0" />
+    </Grid>
+
+    <DockPanel x:Name="Messages" DockPanel.Dock="Top" IsVisible="False" Margin="8,4">
+      <Button x:Name="CloseMessage" DockPanel.Dock="Right" Content="Close" VerticalAlignment="Top" Margin="8,0,0,0" />
+      <StackPanel Spacing="4">
+        <DockPanel>
+          <app:Mark x:Name="MessageMark" DockPanel.Dock="Left" />
+          <TextBlock x:Name="MessageText" TextWrapping="Wrap" FontWeight="SemiBold" />
+        </DockPanel>
+        <ListBox x:Name="MessageLines" Classes="dense" MaxHeight="220" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" /></DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </StackPanel>
+    </DockPanel>
+
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource Side}" Padding="8,3">
+      <TextBlock x:Name="Status" Classes="quiet" TextTrimming="CharacterEllipsis" Text="Nothing is open. Use the File menu." />
+    </Border>
+
+    <Grid x:Name="Panes">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition MinWidth="150" />
+        <ColumnDefinition Width="4" />
+        <ColumnDefinition MinWidth="150" />
+      </Grid.ColumnDefinitions>
+      <Grid x:Name="LeftPane" RowDefinitions="Auto,Auto,*">
+        <Border Background="{DynamicResource Strip}" Padding="8,4">
+        <StackPanel Spacing="4">
+          <TextBox x:Name="FilterBox" PlaceholderText="Filter by ship or character name" />
+          <WrapPanel ItemSpacing="8" LineSpacing="4">
+            <ComboBox x:Name="ShowBox" SelectedIndex="0">
+              <ComboBoxItem Content="My ships that can be exported" />
+              <ComboBoxItem Content="All my ships" />
+              <ComboBoxItem Content="Ships of others too" />
+            </ComboBox>
+            <ComboBox x:Name="SortBox" SelectedIndex="0">
+              <ComboBoxItem Content="Newest first" />
+              <ComboBoxItem Content="By name" />
+              <ComboBoxItem Content="By character" />
+              <ComboBoxItem Content="Most parts first" />
+            </ComboBox>
+            <Button x:Name="CheckAll" Content="Check _listed" />
+            <Button x:Name="CheckNone" Content="_Uncheck all" />
+          </WrapPanel>
+        </StackPanel>
+        </Border>
+        <Border Grid.Row="1" Background="{DynamicResource Strip}" Padding="8,2"><app:ColumnHeading x:Name="ListHeading" /></Border>
+        <ListBox x:Name="Ships" Grid.Row="2" Classes="dense" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="app:ShipRow">
+              <app:ColumnGrid Background="Transparent" ToolTip.Tip="{Binding Tip}" Classes.off="{Binding !CanExport}">
+                <DockPanel>
+                  <CheckBox Classes="row" IsChecked="{Binding Checked}" IsEnabled="{Binding CanExport}" AutomationProperties.Name="{Binding Name}" />
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0" />
+                </DockPanel>
+                <TextBlock Grid.Column="1" Text="{Binding Character}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBlock Grid.Column="2" Text="{Binding Saved}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBlock Grid.Column="3" Text="{Binding Parts}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              </app:ColumnGrid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Grid>
+      <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
+      <DockPanel x:Name="ShipPane" Grid.Column="2">
+        <Border DockPanel.Dock="Top" Background="{DynamicResource Strip}" Padding="8,2">
+        <StackPanel Spacing="4">
+          <TextBlock x:Name="ShipTitle" Foreground="{DynamicResource Head}" FontWeight="SemiBold" TextWrapping="Wrap" Text="Open your saves, then click a ship to see it." />
+          <TextBlock x:Name="ShipSource" TextWrapping="Wrap" IsVisible="False" />
+          <ComboBox x:Name="Layouts" IsVisible="False" AutomationProperties.Name="Layout" />
+        </StackPanel>
+        </Border>
+        <TabControl x:Name="Tabs" Padding="0" Background="{DynamicResource Strip}">
+          <TabItem x:Name="PictureTab" Header="Renders"><app:PicturePane x:Name="Pictures" /></TabItem>
+          <TabItem x:Name="DeckTab" Header="Deck plans"><app:PicturePane x:Name="Decks" /></TabItem>
+          <TabItem x:Name="DetailTab" Header="Details">
+            <ListBox x:Name="Details" Classes="dense" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListBox.DataTemplates>
+                <DataTemplate DataType="app:HeadingLine"><TextBlock Text="{Binding Text}" FontWeight="SemiBold" Margin="0,6,0,0" /></DataTemplate>
+                <DataTemplate DataType="app:FactLine">
+                  <Grid ColumnDefinitions="180,*">
+                    <TextBlock Classes="quiet" Text="{Binding Label}" TextWrapping="Wrap" Margin="0,0,8,0" />
+                    <DockPanel Grid.Column="1">
+                      <app:Mark DockPanel.Dock="Left" IsVisible="{Binding Look}" />
+                      <TextBlock Text="{Binding Value}" TextWrapping="Wrap" />
+                    </DockPanel>
+                  </Grid>
+                </DataTemplate>
+                <DataTemplate DataType="app:NoteLine"><TextBlock Text="{Binding Text}" TextWrapping="Wrap" /></DataTemplate>
+              </ListBox.DataTemplates>
+            </ListBox>
+          </TabItem>
+          <TabItem x:Name="PartTab" Header="Parts">
+            <ListBox x:Name="Parts" Classes="dense" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListBox.DataTemplates>
+                <DataTemplate DataType="app:NoteLine"><TextBlock Text="{Binding Text}" TextWrapping="Wrap" /></DataTemplate>
+                <DataTemplate DataType="app:PartLine">
+                  <Grid ColumnDefinitions="50,3*,2*">
+                    <TextBlock Text="{Binding Count}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" TextWrapping="Wrap" Margin="0,0,8,0" />
+                    <TextBlock Grid.Column="2" Classes="quiet" Text="{Binding Plugin}" TextTrimming="CharacterEllipsis" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.DataTemplates>
+            </ListBox>
+          </TabItem>
+        </TabControl>
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</Window>

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- sf-save-reader's reading code as a library: the files in vendor\sf-save-reader, unchanged, without its command line. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
+    <RootNamespace>SfsReader</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\vendor\sf-save-reader\*.cs" LinkBase="sf-save-reader" />
+    <InternalsVisibleTo Include="ShipExport.Core" />
+  </ItemGroup>
+</Project>

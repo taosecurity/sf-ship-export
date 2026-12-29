@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Everything but the window: reading saves, ship files, pictures, mods and the commands. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- for Windows' own video encoder, in MovieFile.cs -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ShipExport.App" />
+    <InternalsVisibleTo Include="ShipExport.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- the pictures' font (SIL Open Font License, licenses/ChakraPetch-OFL.txt) -->
+    <EmbeddedResource Include="Drawing\Fonts\ChakraPetch-Medium.ttf" LogicalName="ChakraPetch-Medium.ttf" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- the ship builder; Build\Builder.cs is the only file that calls it -->
+    <PackageReference Include="Taosecurity.Starfield.BuildKit" Version="[0.12.0]" />
+    <!-- the version that Avalonia 12.1.4 brings -->
+    <PackageReference Include="SkiaSharp" Version="[3.119.4]" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="[3.119.4]" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SfSaveReader.Snapshot\SfSaveReader.Snapshot.csproj" />
+    <ProjectReference Include="..\SfModCheck.Snapshot\SfModCheck.Snapshot.csproj" />
+  </ItemGroup>
+</Project>

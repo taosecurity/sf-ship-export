@@ -1,0 +1,36 @@
+# Changelog
+
+## 0.1.2 (2026-12-28)
+
+### What's new
+
+This is the first release. SF Ship Export takes the ships you built in Starfield out of your saves, on Windows and Linux. It never changes a save or the game. It is an early version, and nobody has tried it on a real Linux PC with the game yet.
+
+### Example
+
+This example lists the ships in three made-up saves of one character.
+
+    > sf-ship-export list Saves
+    FF000812  Second Wind  (Quill Farrow)  9 parts  2026-12-24 19:05  1 save(s), 1 layout(s)
+    FF000812  Star Runner  (Quill Farrow)  9 parts  2026-12-24 18:40  2 save(s), 2 layout(s)
+    RESULT: OK, 2 ship(s) from 3 save(s) and 0 ship file(s), 2 can be exported; 1 ship(s) of others not listed (--others)
+
+### What it does
+
+- **It lists your ships.** Open your save folder, some saves, or ship files. A ship that is in many saves is one line, as long as its name stays the same.
+- **It draws them.** Each ship gets seven views, a sheet with all of them, and a movie of the ship turning. Most ships get deck plans too.
+- **It saves the pictures for a screen and for a printer.** Every picture and deck plan is saved on black and on white.
+- **It shows the details.** You see the ship's statistics, its parts, and the mods that those parts need.
+- **It writes ship files.** One small file holds one ship, so you can keep it or share it.
+- **It builds a mod that sells your ships.** The mod can be for yourself, for Nexus Mods, or for Creations. Keep the project folder, because every update needs it. Players keep the ships they own unless you remove a ship from the mod.
+- **It works in a terminal too.** Commands list, show, export, and draw ships, save movies, and build mods.
+
+### Not yet
+
+- **Saves from the Game Pass version can't be opened.** They are in another format.
+- **Objects that you placed inside a ship aren't in the mod.** The ship gets its parts' normal interiors.
+- **Price and missile damage aren't shown.** The README lists the other limits.
+
+### Thanks
+
+This program could not exist without Richard's Public Modding Tools. You can find them at <https://taosecurity.github.io/#tools>.

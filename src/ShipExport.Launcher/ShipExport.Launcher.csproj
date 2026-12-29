@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    sf-ship-export.com: the Windows terminal helper. The .exe is a windowed program, so terminals don't wait for it.
+    Typing "sf-ship-export" runs this console program instead (Windows tries .com before .exe); it runs the .exe
+    next to it with the same arguments and, when the command prints, waits and returns its exit code. Published with
+    Native AOT, then renamed to sf-ship-export.com by the packaging step.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ShipExport.Launcher</RootNamespace>
+    <PublishAot>true</PublishAot>
+    <OptimizationPreference>Size</OptimizationPreference>
+    <StackTraceSupport>false</StackTraceSupport>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\ShipExport.App\Assets\sf-ship-export.ico</ApplicationIcon>
+    <!-- Listing both keeps one lock file on Windows and Linux. -->
+    <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+
+  <!-- The two files themselves, not Core: the helper then holds no save-reading code. -->
+  <ItemGroup>
+    <Compile Include="..\ShipExport.Core\Cli\CommandWords.cs" Link="CommandWords.cs" />
+    <Compile Include="..\ShipExport.Core\ProductInfo.cs" Link="ProductInfo.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ShipExport.Tests" />
+  </ItemGroup>
+
+</Project>

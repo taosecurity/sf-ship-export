@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- sf-mod-check's own reading code as a library: the files in vendor\sf-mod-check, unchanged, without its command
+       line (Program.cs). Never edit those files here (tools\update_snapshot.py).
+       BuildKit is the version that builds the ships, newer than the one sf-mod-check pins. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
+    <!-- The packaging step publishes this as one self-contained file: the lock file has to cover that. -->
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
+    <RootNamespace>SfModCheck</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- warnings its own build shows too; the files stay as released -->
+    <NoWarn>$(NoWarn);CS0618;CS8601;CS8603;CS8604;CS8619;CS8631;CS8634</NoWarn>
+    <Snapshot>$(MSBuildThisFileDirectory)..\..\vendor\sf-mod-check\</Snapshot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(Snapshot)src\**\*.cs" Exclude="$(Snapshot)src\Program.cs" LinkBase="sf-mod-check" />
+    <EmbeddedResource Include="$(Snapshot)data\*.txt" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ShipExport.Core" />
+    <InternalsVisibleTo Include="ShipExport.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="K4os.Compression.LZ4" Version="[1.3.10]" />
+    <PackageReference Include="SharpCompress" Version="[0.50.12]" />
+    <!-- Mutagen 0.55.0 comes through BuildKit -->
+    <PackageReference Include="Taosecurity.Starfield.BuildKit" Version="[0.12.0]" />
+  </ItemGroup>
+
+</Project>

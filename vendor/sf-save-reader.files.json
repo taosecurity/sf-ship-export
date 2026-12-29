@@ -1,0 +1,33 @@
+{
+  "source": "https://github.com/taosecurity/sf-save-reader",
+  "ref": "v0.9.0",
+  "commit": "e41875603f7e680eee530de12339aee02d1c0b3d",
+  "files": {
+    "BaseObject.cs": "ee63d8cdc1821415565f1887d760ddee255969898e6a77e26d5177e9efc54be3",
+    "Compare.cs": "4a374f89a31a6bf7de9b01cc47b59f1fff752f6cfd4b6435bb1fcb06912f0bef",
+    "CustomShips.cs": "e3451e9798292968571331061d315543f91be04dd21f38db12f95406425542d4",
+    "DataFolder.cs": "17608b7c712da9435b85232147d848aac80ffee06e6d397b67598c211b53a1c8",
+    "FormRef.cs": "08dd3e9de378d44fc32afeb49a5f9ea095dcd9cefd11a5766b2cd60ce8933807",
+    "GameData.cs": "d1156646e5b8eea72df780cc354c0d6302d9b81aa4acfb8765e9fd48b173d6bd",
+    "GameDataShips.cs": "9ab1599fe63e020217f921ec85ceccc42b2c181c884ab0b940126006c81dd673",
+    "LICENSE": "2383ea5f48dda7734474c3fc5f054089d267fbe658d10af0f3834bcef4edbc0f",
+    "OutPath.cs": "8a32f5466833ca764a573946195bbc6d566be3a12e63202a40d5b0ea9e81a2ea",
+    "Outposts.cs": "303e8337add9a02bf94f3513181970afb6d5de4766e3ba55d93c911f0e80b919",
+    "OwnedShips.cs": "c6c9f225e8ac51899f6f73cba4ee0161828bfff41b0f7feec3609a158dd3b233",
+    "PapyrusData.cs": "e48d729465ac95513ef2537f96617996fdb7dbd16db36826ecf90f8ce7e70a2a",
+    "Positions.cs": "8552e7d1f5972587f8690ff81649fbf984a6475fee64b1fb62797560bdf2ed93",
+    "QuestCompare.cs": "3655c83f54ca80edf26fd2d5729e11b6ef44cc073985e133ca2d97d3e9819616",
+    "QuestState.cs": "07c576d7f88e7b9a44c1549aa3c3af7297205a5e9a140f2f48c636d3c4a96631",
+    "RecordCompare.cs": "0e0be16187e34b9763b293308cef42b2d01097a453aa7d96415cb98bfb38d8a2",
+    "SafeText.cs": "35cabd65f02823b4b2a0c5088c377c7da1802cf0bc76c93108c3ce933d4dd72e",
+    "SaveBody.cs": "d0fcf3ba36b9f1eee2ad43375107d5cbc374eb6f05769d6503d22a97103f5d43",
+    "SaveFile.cs": "549cc54e5d9213e38cac8def588d96a406a1e3bc6883267ed5d1a366bf5670f0",
+    "SaveGame.cs": "cd2874aa26c281a04a1a40cb915665fd9bd0217405042b23d9585fd3215e4a1f",
+    "SaveTables.cs": "b94ebcfc0d47f259d563d0726683ad999bc8e727c4fc04e7ec2c68719035a105",
+    "SfsContainer.cs": "455016c710f88ba0c4141b99f1b78f3905ca6f75b6d437112977e20565adab7f",
+    "ShipBuilder.cs": "f93487c94e4bb569b2da8cb8afb9ade8c05f17d252c4e82633d07ce37e73642f",
+    "ShipFile.cs": "ee66e1142057f6274421ee1fb9f4d852e2cd5082ed8ae0e584fefe3f0c46dc60",
+    "ShipStats.cs": "debf2f591508c931d4cab88359fcb36075d1529cba2394b1db0a730e790cb708",
+    "SizeReport.cs": "2de4bdbcd46d5932905b80936f81bff58dd0db78020515111b00dcb56343f0dc"
+  }
+}

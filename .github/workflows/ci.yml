@@ -1,0 +1,69 @@
+# Build and test SF Ship Export on Windows and Linux.
+# Runs on every push to main and every pull request. A release workflow can call it before it builds.
+# Actions are pinned to the commit of the release named in the comment.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # global.json names the exact SDK and allows no other. The lock files also name the compiler packages that
+      # go with it: SDK 10.0.404, for one, fails the restore below.
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      # Same as tools/wsl_test.sh: invariant globalization (the program builds with it anyway), and fonts for the
+      # headless window tests, which draw real text. The movie tests need ffmpeg.
+      - name: Linux setup
+        if: runner.os == 'Linux'
+        run: |
+          echo "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1" >> "$GITHUB_ENV"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fontconfig fonts-dejavu-core ffmpeg
+
+      # Lock files pin every package (packages.lock.json); --locked-mode fails if one would change.
+      - name: Restore
+        run: dotnet restore ShipExport.slnx --locked-mode
+
+      - name: Test
+        run: dotnet test ShipExport.slnx -c Release --no-restore --logger trx --results-directory TestResults
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Test the packaging scripts
+        shell: bash
+        run: python -I tools/test_readme_html.py && python -I tools/test_make_beta_zip.py
+
+      - name: Keep the test results
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-${{ matrix.os }}
+          path: TestResults
+          retention-days: 14

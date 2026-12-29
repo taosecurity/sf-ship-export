@@ -1,0 +1,94 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ShipExport.App.App">
+  <!-- The colors that every part of the window shares, the letter size and the marks: the ones of LOOK.md in SF Content Explorer.
+       Tints.cs has the colors by area. WindowTests.Every_text_can_be_read_on_its_color measures both. -->
+  <Application.Resources>
+    <ResourceDictionary>
+      <x:Double x:Key="ControlContentThemeFontSize">12.5</x:Double>
+      <x:Double x:Key="TabItemHeaderFontSize">12.5</x:Double>
+      <x:Double x:Key="TabItemMinHeight">26</x:Double>
+      <!-- the hint in an empty box; the theme draws it at half strength -->
+      <x:Double x:Key="TextControlPlaceholderOpacity">1</x:Double>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="Side" Color="#232935" />
+          <SolidColorBrush x:Key="Lines" Color="#343C4B" />
+          <SolidColorBrush x:Key="Quiet" Color="#9C9C9C" />
+          <SolidColorBrush x:Key="Head" Color="#DCCDB0" />
+          <SolidColorBrush x:Key="Link" Color="#7FB2DC" />
+          <SolidColorBrush x:Key="Over" Color="#232A38" />
+          <SolidColorBrush x:Key="Zebra" Color="#1F242D" />
+          <SolidColorBrush x:Key="Amber" Color="#C08020" />
+          <SolidColorBrush x:Key="OnAmber" Color="#141820" />
+          <SolidColorBrush x:Key="Rose" Color="#D0506A" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="Side" Color="#E6EBF3" />
+          <SolidColorBrush x:Key="Lines" Color="#C6CFDC" />
+          <SolidColorBrush x:Key="Quiet" Color="#454545" />
+          <SolidColorBrush x:Key="Head" Color="#654619" />
+          <SolidColorBrush x:Key="Link" Color="#1A5FA0" />
+          <SolidColorBrush x:Key="Over" Color="#E6ECF5" />
+          <SolidColorBrush x:Key="Zebra" Color="#EFF3F9" />
+          <SolidColorBrush x:Key="Amber" Color="#A06000" />
+          <SolidColorBrush x:Key="OnAmber" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="Rose" Color="#B0204A" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme DensityStyle="Compact">
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Dark" Accent="#3A5F80" RegionColor="#1B1F27" ErrorText="#D0506A"
+                               AltHigh="#1B1F27" AltMediumHigh="#1B1F27" AltMedium="#1B1F27" AltMediumLow="#1B1F27" AltLow="#1B1F27"
+                               BaseHigh="#D4D4D4" BaseMediumHigh="#D4D4D4" BaseMedium="#9C9C9C" BaseMediumLow="#546684" BaseLow="#343C4B"
+                               ChromeLow="#232935" ChromeMediumLow="#232935" ChromeMedium="#232935" ChromeHigh="#546684" ChromeAltLow="#D4D4D4"
+                               ChromeDisabledHigh="#343C4B" ChromeDisabledLow="#9C9C9C" ListLow="#232A38" ListMedium="#26344A" />
+        <ColorPaletteResources x:Key="Light" Accent="#3A5F80" RegionColor="#F7F9FC" ErrorText="#B0204A"
+                               AltHigh="#F7F9FC" AltMediumHigh="#F7F9FC" AltMedium="#F7F9FC" AltMediumLow="#F7F9FC" AltLow="#F7F9FC"
+                               BaseHigh="#1B1F27" BaseMediumHigh="#1B1F27" BaseMedium="#454545" BaseMediumLow="#7D8AA0" BaseLow="#C6CFDC"
+                               ChromeLow="#E6EBF3" ChromeMediumLow="#E6EBF3" ChromeMedium="#E6EBF3" ChromeHigh="#7D8AA0" ChromeAltLow="#1B1F27"
+                               ChromeDisabledHigh="#C6CFDC" ChromeDisabledLow="#454545" ListLow="#E6ECF5" ListMedium="#CBDDF2" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <Style Selector=":is(Window)">
+      <Setter Property="Icon" Value="avares://sf-ship-export/Assets/sf-ship-export.ico" />
+    </Style>
+    <Style Selector="Menu">
+      <Setter Property="Background" Value="{DynamicResource Side}" />
+    </Style>
+    <Style Selector="GridSplitter">
+      <Setter Property="Background" Value="{DynamicResource Lines}" />
+    </Style>
+    <Style Selector="ListBox">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="PlaceholderForeground" Value="{DynamicResource Quiet}" />
+    </Style>
+    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Over}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Selected}" />
+    </Style>
+    <Style Selector="Button.accent /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <!-- closes a message about a problem: the amber of the mark beside it -->
+    <Style Selector="Button.problem /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Amber}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Amber}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnAmber}" />
+    </Style>
+    <Style Selector="TextBlock.quiet">
+      <Setter Property="Foreground" Value="{DynamicResource Quiet}" />
+    </Style>
+    <!-- gray can't be read on the color of a selected row -->
+    <Style Selector="ListBoxItem:selected TextBlock.quiet">
+      <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" />
+    </Style>
+  </Application.Styles>
+</Application>

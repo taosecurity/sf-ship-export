@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=SF Ship Export
+GenericName=Ship Exporter
+Comment=Export ships from Starfield saves and build a mod from them
+Exec=sf-ship-export
+Icon=sf-ship-export
+Terminal=false
+Categories=Utility;
+Keywords=starfield;ship;save;mod;
+StartupWMClass=sf-ship-export

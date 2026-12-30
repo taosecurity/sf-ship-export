@@ -1,11 +1,11 @@
 {
   "source": "https://github.com/taosecurity/sf-save-reader",
-  "ref": "v0.9.0",
-  "commit": "e41875603f7e680eee530de12339aee02d1c0b3d",
+  "ref": "v0.10.0",
+  "commit": "949a85d71d865036064bc1af3b48d06aeb9cdbb4",
   "files": {
     "BaseObject.cs": "ee63d8cdc1821415565f1887d760ddee255969898e6a77e26d5177e9efc54be3",
     "Compare.cs": "4a374f89a31a6bf7de9b01cc47b59f1fff752f6cfd4b6435bb1fcb06912f0bef",
-    "CustomShips.cs": "e3451e9798292968571331061d315543f91be04dd21f38db12f95406425542d4",
+    "CustomShips.cs": "9cd6262caad7273cfc983519ab664e7ebfe901173751a99fbc69d9d4a2ce21e2",
     "DataFolder.cs": "17608b7c712da9435b85232147d848aac80ffee06e6d397b67598c211b53a1c8",
     "FormRef.cs": "08dd3e9de378d44fc32afeb49a5f9ea095dcd9cefd11a5766b2cd60ce8933807",
     "GameData.cs": "d1156646e5b8eea72df780cc354c0d6302d9b81aa4acfb8765e9fd48b173d6bd",
@@ -13,7 +13,7 @@
     "LICENSE": "2383ea5f48dda7734474c3fc5f054089d267fbe658d10af0f3834bcef4edbc0f",
     "OutPath.cs": "8a32f5466833ca764a573946195bbc6d566be3a12e63202a40d5b0ea9e81a2ea",
     "Outposts.cs": "303e8337add9a02bf94f3513181970afb6d5de4766e3ba55d93c911f0e80b919",
-    "OwnedShips.cs": "c6c9f225e8ac51899f6f73cba4ee0161828bfff41b0f7feec3609a158dd3b233",
+    "OwnedShips.cs": "d0812cbacd84bfd6ec7b51bdf01c5aa8f2c4329b11bf78f48253755fcd2a24db",
     "PapyrusData.cs": "e48d729465ac95513ef2537f96617996fdb7dbd16db36826ecf90f8ce7e70a2a",
     "Positions.cs": "8552e7d1f5972587f8690ff81649fbf984a6475fee64b1fb62797560bdf2ed93",
     "QuestCompare.cs": "3655c83f54ca80edf26fd2d5729e11b6ef44cc073985e133ca2d97d3e9819616",

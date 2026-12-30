@@ -103,7 +103,8 @@ public sealed record SaveLibrary(IReadOnlyList<ShipEntry> Ships, IReadOnlyList<S
         var body = SaveBody.Parse(container.Inner, save);
         var custom = CustomShips.Read(container.Inner, save, body);
         IReadOnlyList<OwnedShip>? owned = null;
-        try { owned = OwnedShips.Read(container.Inner, body); }
+        // Read also gives ships that only the ship quest still lists. The player doesn't have those, so its problems with that list don't matter here.
+        try { owned = [.. OwnedShips.Read(container.Inner, save, body, []).Where(s => s.Owned)]; }
         catch (InvalidDataException e) { skipped.Add(new(file, $"The list of owned ships can't be read ({e.Message}), so every ship in it shows as yours.", false)); }
 
         ShipInSave Row(uint formId, OwnedShip? mine, CustomShip? ship) => new(file, save.SaveTimeUtc, save.PlayerName, save.CurrentGameVersion, formId, ship?.Name ?? "",

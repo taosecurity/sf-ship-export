@@ -53,7 +53,7 @@ public sealed class WindowTests(MadeUpGame game) : Sandbox, IClassFixture<MadeUp
         var save = new FakeSave
         {
             Player = Pilot, SaveVersion = 153, Groups = [(8, 1), (0, 1)],
-            Records = [MadeUpSave.Quest((16, 2, 0x812), (18, 2, 0x812)), MadeUpSave.CreatedShip(0x812, 0x900)], ShipLists = MadeUpSave.Lists(),
+            Records = [MadeUpSave.Quest((16, 2, 0x812), (18, 2, 0x812)), MadeUpSave.CreatedShip(0x812, 0x900)], ShipLists = MadeUpSave.Lists(), ShipCells = MadeUpSave.Owned(0x812),
         };
         Directory.CreateDirectory(At("saves"));
         File.WriteAllBytes(At("saves", "Save11_AA.sfs"), MadeUpSave.Pack(save.Build()));

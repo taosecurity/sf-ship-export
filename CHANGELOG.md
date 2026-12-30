@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.1.3 (2026-12-29)
+
+### Fixes
+
+**The list of your ships could be wrong.** A save has two lists of the player's ships, and they can differ. SF Ship Export went by the one that a quest keeps. It now goes by the game's own list, the one that the game's View Ships menu shows.
+
+- **A ship that you own could be missing.** It was only under **Ships of others too**, marked "(not owned)". If you saved a ship file of such a ship, export the ship again, because the old file says that its designer is unknown.
+- **A ship that you no longer have could show as yours.** Examples are the prototype ship of the quest "The Best There Is", and a home ship that you had before.
+
+### Example
+
+This example lists the ships in a made-up save. The quest's list doesn't have the second ship, so 0.1.2 left it out.
+
+    > sf-ship-export list Saves
+    FF000812  Star Runner  (Quill Farrow)  9 parts  2024-09-05 21:56  1 save(s), 1 layout(s)
+    FF000813  Star Runner  (Quill Farrow)  8 parts  2024-09-05 21:56  1 save(s), 1 layout(s)
+    RESULT: OK, 2 ship(s) from 1 save(s) and 0 ship file(s), 2 can be exported; 1 ship(s) of others not listed (--others)
+
 ## 0.1.2 (2026-12-28)
 
 ### What's new

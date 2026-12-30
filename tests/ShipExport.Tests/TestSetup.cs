@@ -33,16 +33,18 @@ public class Sandbox : IDisposable
     /// <param name="file">the save's name, in the game's style with the character in it</param>
     /// <param name="move">moves one part, which makes another layout</param>
     /// <param name="twin">the number of a second ship of the player's with this name and fewer parts</param>
-    public string Save(string file, string ship = "Star Runner", float move = 0, byte version = 153, uint id = 0x812, uint? twin = null)
+    /// <param name="quest">the ships in the ship quest's list, when it differs from the game's own list</param>
+    public string Save(string file, string ship = "Star Runner", float move = 0, byte version = 153, uint id = 0x812, uint? twin = null, uint[]? quest = null)
     {
+        uint[] owned = twin is { } second ? [id, second] : [id];
         const uint none = uint.MaxValue;
         uint[] kinds = [MadeUpGame.Cockpit, MadeUpGame.Reactor, MadeUpGame.Engine, MadeUpGame.Gear, MadeUpGame.Bay, MadeUpGame.GravDrive, MadeUpGame.Docker, MadeUpGame.Weapon, MadeUpGame.Hull];
         var parts = kinds.Select((k, i) => MadeUpSave.Part(k, (0, 8f * i + (i == 1 ? move : 0), 0), paint: i == 0)).ToArray();
         var save = new FakeSave
         {
             Player = Pilot, SaveVersion = version, Groups = [(8, 1), (0, 2)],
-            Records = twin is { } t ? [MadeUpSave.Quest((16, 2, id), (18, 2, id), (18, 2, t)), MadeUpSave.CreatedShip(id, 0x900), MadeUpSave.CreatedShip(t, 0x900), MadeUpSave.CreatedShip(0x850, 0x900)]
-                : [MadeUpSave.Quest((16, 2, id), (18, 2, id)), MadeUpSave.CreatedShip(id, 0x900), MadeUpSave.CreatedShip(0x850, 0x900)],
+            Records = [MadeUpSave.Quest([(16, 2, id), .. (quest ?? owned).Select(q => (18u, 2u, q))]), .. owned.Select(o => MadeUpSave.CreatedShip(o, 0x900)), MadeUpSave.CreatedShip(0x850, 0x900)],
+            ShipCells = MadeUpSave.Owned(owned),
             ShipLists = MadeUpSave.Lists([MadeUpSave.Ship(id, ship, [7, none, none], parts), .. twin is { } u ? [MadeUpSave.Ship(u, ship, [7, none, none], parts[..8])] : Array.Empty<byte[]>(), MadeUpSave.Ship(0x850, "Someone Elses", [none, none, none], parts[..2])]),
         };
         var path = At("saves", file);
@@ -124,7 +126,16 @@ static class MadeUpSave
         return w.ToArray();
     }
 
-    /// <summary>The quest that knows the player's ships: alias 16 is the home ship, and 18 holds the owned ones.</summary>
+    /// <summary>The game's own list of the player's ships, the first one as the home ship: 27 empty lists, then the list of owners with
+    /// the player in it.</summary>
+    public static byte[] Owned(params uint[] ships)
+    {
+        var w = new Writer().Bytes(new byte[27 * 4]).U32(1).Id(1, 0x14).U16(0).Id(2, ships[0]).U32((uint)ships.Length);
+        foreach (var s in ships) w.Id(2, s);
+        return w.Id(0, 0).U32(0).ToArray();
+    }
+
+    /// <summary>The quest with a second list of the player's ships: alias 16 is the home ship, and 18 holds the ships.</summary>
     public static byte[] Quest(params (uint Id, uint Kind, uint Payload)[] aliases)
     {
         var data = new Writer().U8(0).U16(0).U32((uint)aliases.Length);

@@ -21,6 +21,16 @@ public sealed class ShipTests(MadeUpGame game) : Sandbox, IClassFixture<MadeUpGa
         Assert.Equal([(true, "Save2_AA.sfs"), (false, "cut.sfs")], all.Skipped.Select(s => (s.Old, Path.GetFileName(s.File))).OrderByDescending(s => s.Old));
     }
 
+    /// <summary>The game has 812 and 813. The ship quest doesn't know 813, and it still has 850 and 860, which were taken away.</summary>
+    [Fact]
+    public void The_games_own_list_says_which_ships_are_yours()
+    {
+        var all = SaveLibrary.Open([Save("Save11_AA.sfs", twin: 0x813, quest: [0x812, 0x850, 0x860])]);
+        Assert.Empty(all.Skipped);
+        Assert.Equal([(0xFF000812, true, true), (0xFF000813, true, false), (0xFF000850, false, false)],
+            all.Ships.Select(s => (s.Newest.FormId, s.Newest.Mine, s.Newest.Home)).OrderBy(s => s.FormId));
+    }
+
     static ShipInSave InSave(string save, uint id, string look, int day) => new(save, new DateTime(2026, 1, day, 0, 0, 0, DateTimeKind.Utc), "A", "1", id, "Frontier", true, false, 5, null, look, [], null);
 
     [Fact]

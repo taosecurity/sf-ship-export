@@ -45,7 +45,7 @@ DOCS = ("README.md", "AGENTS.md", "CHANGELOG.md", "DEVELOPMENT.md", "PRIVACY.md"
         "licenses/SkiaSharp-HarfBuzzSharp-THIRD-PARTY-NOTICES.txt", "licenses/dotnet-LICENSE.txt",
         "licenses/dotnet-THIRD-PARTY-NOTICES.txt")
 # In the repo, but not part of the program's source: our own notes, plans, tests by hand, first tries and a check against files that only we have.
-NOT_SOURCE = ("NOTES.md", "PLAN.md", "CHANGELOG-private-builds.md", "ideas", "proof", "testplan", "tools/compare_pictures.py")
+NOT_SOURCE = ("NOTES.md", "AUDIT.md", "PLAN.md", "CHANGELOG-private-builds.md", "ideas", "proof", "testplan", "tools/compare_pictures.py")
 VS_INSTALLER = os.path.join(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"), "Microsoft Visual Studio",
                             "Installer")
 

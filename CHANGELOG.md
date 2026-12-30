@@ -8,7 +8,7 @@
 
 - **A ship that you own could be missing.** If you had changed it in the ship builder, it was only under **Ships of others too**, marked "(not owned)". A ship file of such a ship says that its designer is unknown. Move that file away, and export the ship again. If a mod project already has the ship, type your name under "designed by". For Nexus Mods or Creations, check "I have their permission" too.
 - **A ship that you no longer have could show as yours.** Examples are the prototype ship of the quest "The Best There Is", and a home ship that you had before. If you open an older save too, a ship that you had then still shows as yours.
-- **A save whose list can't be read** still shows every ship as yours, with a message. Its ship files now say that the designer is unknown, because the program can't tell.
+- **A save whose list can't be read** still shows every ship that has a part list as yours, with a message. Its ship files now say that the designer is unknown, because the program can't tell.
 
 ### Example
 

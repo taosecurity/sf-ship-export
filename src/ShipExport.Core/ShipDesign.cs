@@ -119,7 +119,7 @@ public sealed class ShipDesign
         var name = names?.NamesOf(found.Parts.Select(p => p.Form).Concat(inside.Select(o => o.Base!.Value)));
         var text = ShipFile.Text(found, inside, save.CurrentGameVersion, $"{ProductInfo.Command} {ProductInfo.Version}", name);
         var design = Read(Encoding.UTF8.GetBytes(text), $"\"{found.Name}\"", [.. save.Plugins.Select(p => (p.Name, p.Kind))], notes);
-        return ship.Mine ? design : design.With("designer", ModShip.Unknown);   // so that a mod made from its file asks for permission too
+        return ship.Mine && !ship.OwnerUnknown ? design : design.With("designer", ModShip.Unknown);   // so that a mod made from its file asks for permission too
     }
 
     /// <summary>The same ship with another text in one of the file's own fields ("name" or "designer"). The rest of the file

@@ -15,6 +15,8 @@ public sealed record ShipInSave(string File, DateTime Saved, string Character, s
 {
     public bool IsFile => FormId == 0;
     public bool HasPartList => Look.Length > 0;
+    /// <summary>The save's list of the player's ships can't be read, so <see cref="Mine"/> is only a guess.</summary>
+    public bool OwnerUnknown { get; init; }
 }
 
 /// <summary>A save or ship file that gave no ships, and why. Old: only its save version is too old.</summary>
@@ -103,7 +105,8 @@ public sealed record SaveLibrary(IReadOnlyList<ShipEntry> Ships, IReadOnlyList<S
         var body = SaveBody.Parse(container.Inner, save);
         var custom = CustomShips.Read(container.Inner, save, body);
         IReadOnlyList<OwnedShip>? owned = null;
-        // Read also gives ships that only the ship quest still lists. The player doesn't have those, so its problems with that list don't matter here.
+        // Read also gives ships that the game doesn't list as owned, such as one that only the ship quest still has. They aren't the
+        // player's, so problems with the quest's list don't matter here.
         try { owned = [.. OwnedShips.Read(container.Inner, save, body, []).Where(s => s.Owned)]; }
         catch (InvalidDataException e) { skipped.Add(new(file, $"The list of owned ships can't be read ({e.Message}), so every ship in it shows as yours.", false)); }
 
@@ -112,7 +115,7 @@ public sealed record SaveLibrary(IReadOnlyList<ShipEntry> Ships, IReadOnlyList<S
             ship == null ? NoPartList : ShipFile.Problem(ship) is { } why ? $"It can't be exported: {why}." : null,
             ship == null ? "" : ShipDesign.Look(ship.Parts.Select(p => (p.Form.Plugin, p.Form.LocalId, p.Position, p.Rotation, p.Paint)), ship.WeaponGroups),
             ship == null ? [] : [.. ship.Parts.Select(p => p.Form.Plugin).Distinct(StringComparer.OrdinalIgnoreCase)],
-            ship != null ? null : (mine?.Base ?? mine?.Form) is { IsCreated: false, IsNull: false } b ? (b.Plugin, b.LocalId) : null);
+            ship != null ? null : (mine?.Base ?? mine?.Form) is { IsCreated: false, IsNull: false } b ? (b.Plugin, b.LocalId) : null) { OwnerUnknown = owned == null };
 
         var mineById = (owned ?? []).ToDictionary(s => s.Form.FormId);
         return [.. custom.Ships.Select(s => Row(s.Form.FormId, mineById.GetValueOrDefault(s.Form.FormId), s)),

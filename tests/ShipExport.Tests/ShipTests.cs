@@ -31,6 +31,17 @@ public sealed class ShipTests(MadeUpGame game) : Sandbox, IClassFixture<MadeUpGa
             all.Ships.Select(s => (s.Newest.FormId, s.Newest.Mine, s.Newest.Home)).OrderBy(s => s.FormId));
     }
 
+    [Fact]
+    public void Without_the_games_list_every_ship_shows_and_its_file_names_no_designer()
+    {
+        var save = Save("Save11_AA.sfs", noList: true);
+        var all = SaveLibrary.Open([save]);
+        Assert.Equal(["Someone Elses", "Star Runner"], all.Ships.Where(s => s.Newest.Mine).Select(s => s.Name).Order());
+        Assert.Contains("so every ship in it shows as yours", Assert.Single(all.Skipped).Reason);
+        Run("export", save, "--out", At("files"), "--no-names");
+        Assert.Equal(["unknown", "unknown"], Directory.GetFiles(At("files")).Select(f => ShipDesign.Load(f).Designer));
+    }
+
     static ShipInSave InSave(string save, uint id, string look, int day) => new(save, new DateTime(2026, 1, day, 0, 0, 0, DateTimeKind.Utc), "A", "1", id, "Frontier", true, false, 5, null, look, [], null);
 
     [Fact]

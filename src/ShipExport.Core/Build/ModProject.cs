@@ -127,7 +127,7 @@ public sealed partial class ModProject
             else if (Folder != "" && !File.Exists(Path.Combine(ShipFolder, s.File))) found.Add($"{s.File} isn't in {ShipFolder}. Put it back, or take the ship out of the mod.");
             if (For != ModTarget.Personal && (s.Designer.Trim().Equals(ModShip.Unknown, StringComparison.OrdinalIgnoreCase)
                                               || s.Designer.Trim() == "" && Folder != "" && IsShipFileName(s.File) && DesignerIn(s) == ModShip.Unknown))
-                found.Add($"{s.File}: this ship wasn't the player's, so somebody else may have designed it. Name the designer, and publish it only with their permission. If it was you, give your own name and permission.");
+                found.Add($"{s.File}: the save didn't show this ship as the player's, so somebody else may have designed it. Name the designer, and publish it only with their permission. If it was you, give your own name and permission.");
             else if (For != ModTarget.Personal && s.Designer.Trim() != "" && !s.Permission)
                 found.Add($"{s.File}: {s.Designer.Trim()} designed this ship. Publish it only with their permission, and say in the project that you have it.");
         }

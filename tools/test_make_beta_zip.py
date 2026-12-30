@@ -73,7 +73,7 @@ class PackageTests(unittest.TestCase):
         for needed in ("ShipExport.slnx", "global.json", "LICENSE", "src/ShipExport.App/Program.cs",
                        "tools/make_beta_zip.py", "vendor/sf-mod-check.files.json"):
             self.assertIn(needed, listed)
-        self.assertEqual([n for n in listed if n.split("/")[0] in ("NOTES.md", "PLAN.md", "ideas", "proof", "testplan", "work") or n in ("tools/compare_pictures.py", "CHANGELOG-private-builds.md")], [])
+        self.assertEqual([n for n in listed if n.split("/")[0] in ("NOTES.md", "AUDIT.md", "PLAN.md", "ideas", "proof", "testplan", "work") or n in ("tools/compare_pictures.py", "CHANGELOG-private-builds.md")], [])
 
     def test_every_file_the_readme_links_to_is_packaged(self):
         with open(os.path.join(pack.ROOT, "README.md"), encoding="utf-8") as f:

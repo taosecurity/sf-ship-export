@@ -81,7 +81,7 @@ write it by hand:
 - `for`: `Personal`, `Nexus` or `Creations`.
 - `designer`: empty when the author designed the ship. Otherwise name the person. `Nexus` and `Creations` then need
   `"permission": true`. **Ask the person. Never set it for them.** A ship file with the designer `unknown` holds a ship that the
-  player didn't own: `Nexus` and `Creations` refuse it until the project names its designer. If the
+  save didn't show as the player's: `Nexus` and `Creations` refuse it until the project names its designer. If the
   author designed it, give the author's own name and permission.
 
 The first build writes `ships/MyShips.ids.lock.json`, the record numbers. Never delete or edit it: with other numbers,

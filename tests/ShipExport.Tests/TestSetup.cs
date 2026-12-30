@@ -34,7 +34,8 @@ public class Sandbox : IDisposable
     /// <param name="move">moves one part, which makes another layout</param>
     /// <param name="twin">the number of a second ship of the player's with this name and fewer parts</param>
     /// <param name="quest">the ships in the ship quest's list, when it differs from the game's own list</param>
-    public string Save(string file, string ship = "Star Runner", float move = 0, byte version = 153, uint id = 0x812, uint? twin = null, uint[]? quest = null)
+    /// <param name="noList">leaves out the game's own list</param>
+    public string Save(string file, string ship = "Star Runner", float move = 0, byte version = 153, uint id = 0x812, uint? twin = null, uint[]? quest = null, bool noList = false)
     {
         uint[] owned = twin is { } second ? [id, second] : [id];
         const uint none = uint.MaxValue;
@@ -44,7 +45,7 @@ public class Sandbox : IDisposable
         {
             Player = Pilot, SaveVersion = version, Groups = [(8, 1), (0, 2)],
             Records = [MadeUpSave.Quest([(16, 2, id), .. (quest ?? owned).Select(q => (18u, 2u, q))]), .. owned.Select(o => MadeUpSave.CreatedShip(o, 0x900)), MadeUpSave.CreatedShip(0x850, 0x900)],
-            ShipCells = MadeUpSave.Owned(owned),
+            ShipCells = noList ? null : MadeUpSave.Owned(owned),
             ShipLists = MadeUpSave.Lists([MadeUpSave.Ship(id, ship, [7, none, none], parts), .. twin is { } u ? [MadeUpSave.Ship(u, ship, [7, none, none], parts[..8])] : Array.Empty<byte[]>(), MadeUpSave.Ship(0x850, "Someone Elses", [none, none, none], parts[..2])]),
         };
         var path = At("saves", file);

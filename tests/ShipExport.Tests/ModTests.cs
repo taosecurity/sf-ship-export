@@ -434,7 +434,7 @@ public sealed class ModTests(MadeUpGame game) : Sandbox, IClassFixture<MadeUpGam
         (p.Ships[0].Designer, p.Ships[0].Permission) = ("Tester", true);   // the user says that it is their own
         Assert.True(Build(p).Ok);
         p.Add([(ShipDesign.Load(At("files", "Someone Elses.ship.json")), "", false)]);
-        Assert.Contains("Someone Elses.ship.json: this ship wasn't the player's", Assert.Single(p.Problems()));
+        Assert.Contains("Someone Elses.ship.json: the save didn't show this ship as the player's", Assert.Single(p.Problems()));
         p.For = ModTarget.Personal;
         Assert.Empty(p.Problems());
     }

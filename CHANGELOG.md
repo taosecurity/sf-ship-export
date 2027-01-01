@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.1.4 (2027-01-01)
+
+### What's new
+
+**Pictures, deck plans, and movies now say what made them.** Two orange lines at the bottom name the program and its address:
+
+    Made with SF Ship Export by Richard Bejtlich (taosecurity)
+    https://github.com/taosecurity/sf-ship-export
+
+Files that you saved before stay as they are. To get the lines on them, save them again into another folder.
+
+### Example
+
+This example draws a ship from seven sides, with a sheet, on black and on white. It also lists the 16 files, which are left out here.
+
+    > sf-ship-export draw Grayfox.ship.json --out Pictures
+    RESULT: OK, 16 picture(s); Length 49.5 m   width 42.1 m   height 11.6 m
+
 ## 0.1.3 (2026-12-29)
 
 ### Fixes

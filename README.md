@@ -14,7 +14,7 @@ build, and test Starfield mods, and anyone can use them.
 
 This is an unofficial tool. Bethesda didn't make or approve it.
 
-This is version 0.1.3 for Windows x64 and Linux x64. Download the package for your system from the [Releases
+This is version 0.1.4 for Windows x64 and Linux x64. Download the package for your system from the [Releases
 page](https://github.com/taosecurity/sf-ship-export/releases), unpack it into a folder of its own, and start it. You
 don't need a terminal.
 

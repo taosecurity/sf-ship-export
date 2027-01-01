@@ -8,12 +8,13 @@ namespace ShipExport.Core.Drawing;
 /// <summary>What a page is drawn on: black for the screen, white for a printer.</summary>
 internal enum Paper { Black, White }
 
-/// <summary>Ship pictures on black or white pages, with the ship's name, a scale and its statistics. All text is in capitals.</summary>
+/// <summary>Ship pictures on black or white pages, with the ship's name, a scale its statistics and who made the program. All text but that last one is in capitals.</summary>
 internal static class PicturePage
 {
     /// <summary>A color of the text and the lines: on black, and on white.</summary>
     readonly record struct Ink(SKColor OnBlack, SKColor OnWhite) { public SKColor On(Paper paper) => paper == Paper.White ? OnWhite : OnBlack; }
-    static readonly Ink Ground = new(SKColors.Black, SKColors.White), Text = new(new(212, 212, 212), new(30, 30, 30)), Quiet = new(new(156, 156, 156), new(69, 69, 69)), Rule = new(new(70, 70, 70), new(170, 170, 170));
+    static readonly Ink Ground = new(SKColors.Black, SKColors.White), Text = new(new(212, 212, 212), new(30, 30, 30)), Quiet = new(new(156, 156, 156), new(69, 69, 69)), Rule = new(new(70, 70, 70), new(170, 170, 170)),
+        Orange = new(new(232, 135, 40), new(232, 135, 40));   // as the decorations on a deck plan, ShipModel.Decoration
     /// <summary>Chakra Petch Medium comes with the program, so that a picture looks the same on every PC.</summary>
     static readonly SKTypeface Face = SKTypeface.FromStream(typeof(PicturePage).Assembly.GetManifestResourceStream("ChakraPetch-Medium.ttf"));
     const string BeforeSkills = "Stats are before skills and crew.";
@@ -84,7 +85,7 @@ internal static class PicturePage
         using var measure = new Pen(null, 19 * u, paper);
         var upper = new[] { new Column("Ship", stats.Ship), new Column("Systems", stats.Systems) };
         var weapons = new Column("Weapons", stats.Weapons, "Before skills and crew");
-        float upperHigh = High(measure, upper), high = foot + 16 * u + upperHigh + 24 * u + High(measure, [weapons]) + edge;
+        float upperHigh = High(measure, upper), credit = foot + 16 * u + upperHigh + 24 * u + High(measure, [weapons]), high = credit + 14 * u + MadeWithHigh(u) + edge;
 
         using var page = Blank(wide, (int)Math.Ceiling(high), paper);
         using var canvas = new SKCanvas(page);
@@ -112,6 +113,7 @@ internal static class PicturePage
         float at = foot + 16 * u;
         Columns(pen, upper, edge, at, wide - 2 * edge);
         Columns(pen, [weapons], edge, at + upperHigh + 24 * u, wide - 2 * edge);
+        MadeWith(canvas, edge, credit + 14 * u, u, paper);
         canvas.Flush();
         return Encoded(page, SKEncodedImageFormat.Png, 100);
     }
@@ -140,9 +142,9 @@ internal static class PicturePage
         float label = labels ? 34 * u : 0;
         var widths = rows.Select(r => r.Sum(c => c.Picture.Width) + (r.Count - 1) * gap).ToList();
         var heights = rows.Select(r => r.Max(c => c.Picture.Height) + label).ToList();
-        int wide = (int)Math.Ceiling(2 * edge + new[] { widths.Max(), big.Width(title), middle.Width(subtitle), Smallest * Needed(block, columns) }.Concat(notes.Select(small.Width)).Max());
+        int wide = (int)Math.Ceiling(2 * edge + new[] { widths.Max(), big.Width(title), middle.Width(subtitle), Smallest * Needed(block, columns), MadeWithWide(u) }.Concat(notes.Select(note => small.Width(note))).Max());
         float head = 130 * u, foot = 80 * u + notes.Count * 32 * u, statsHigh = columns.Length == 0 ? 0 : High(block, columns) + 60 * u;
-        using var page = Blank(wide, (int)Math.Ceiling(head + heights.Sum() + (rows.Count - 1) * gap + foot + statsHigh + edge), paper);
+        using var page = Blank(wide, (int)Math.Ceiling(head + heights.Sum() + (rows.Count - 1) * gap + foot + statsHigh + 14 * u + MadeWithHigh(u) + edge), paper);
         using var canvas = new SKCanvas(page);
         big.On(canvas); middle.On(canvas); small.On(canvas); block.On(canvas);
         big.Write(title, edge, 18 * u, Text);
@@ -168,6 +170,7 @@ internal static class PicturePage
             Columns(block, columns, edge, at, wide - 2 * edge);
             small.Write(BeforeSkills, edge, at + High(block, columns) + 8 * u, Quiet);
         }
+        MadeWith(canvas, edge, page.Height - edge - MadeWithHigh(u), u, paper);
         canvas.Flush();
         return Encoded(page, SKEncodedImageFormat.Png, 100);
     }
@@ -183,7 +186,7 @@ internal static class PicturePage
         using (var middle = new Pen(canvas, 22 * u, Paper.Black)) middle.Write(measured, left, 142 * u, Quiet, most: wide);
         Column[] columns = [new("Ship", stats.Ship), new("Systems", stats.Systems), new("Weapons", stats.Weapons)];
         // a ship with many kinds of parts has more lines, so the letters get smaller until all of them fit
-        float rows = columns.Sum(c => c.Rows.Count + 2.2f) + 1, room = high - 215 * u - 30 * u;
+        float rows = columns.Sum(c => c.Rows.Count + 2.2f) + 1, credit = high - 30 * u - MadeWithHigh(u), room = credit - 14 * u - 215 * u;
         using var pen = new Pen(canvas, Math.Min(21 * u, room / rows / Step), Paper.Black);
         float y = 215 * u;
         foreach (var c in columns)
@@ -192,6 +195,7 @@ internal static class PicturePage
             y += High(pen, [c]) + pen.Size;
         }
         pen.Write(BeforeSkills, left, y, Quiet, most: wide);
+        MadeWith(canvas, left, credit, u, Paper.Black);
         canvas.Flush();
         var rgba = new byte[page.Width * page.Height * 4];
         Marshal.Copy(page.GetPixels(), rgba, 0, rgba.Length);
@@ -202,6 +206,27 @@ internal static class PicturePage
     {
         using var bitmap = Bitmap(picture, SKAlphaType.Premul);
         canvas.DrawBitmap(bitmap, x, y);
+    }
+
+    // ---- who made the program ----
+
+    const float CreditSize = 17;
+    static float MadeWithHigh(float u) => ProductInfo.MadeWith.Length * CreditSize * u * Step;
+    static float MadeWithWide(float u)
+    {
+        using var pen = new Pen(null, CreditSize * u, Paper.Black);
+        return ProductInfo.MadeWith.Max(line => pen.Width(line, asIs: true));
+    }
+
+    /// <summary>Writes the lines as they are, without capitals, so that the address can be read and typed.</summary>
+    static void MadeWith(SKCanvas canvas, float x, float y, float u, Paper paper)
+    {
+        using var pen = new Pen(canvas, CreditSize * u, paper);
+        foreach (var line in ProductInfo.MadeWith)
+        {
+            pen.Write(line, x, y, Orange, asIs: true);
+            y += pen.Size * Step;
+        }
     }
 
     static string Number(double v) => v.ToString(CultureInfo.InvariantCulture);
@@ -270,13 +295,14 @@ internal static class PicturePage
 
         public float Size { get => font.Size; set => font.Size = value; }
         public void On(SKCanvas c) => canvas = c;
-        public float Width(string text) => Letters(text.ToUpperInvariant(), 0, 0, null);
+        public float Width(string text, bool asIs = false) => Letters(asIs ? text : text.ToUpperInvariant(), 0, 0, null);
 
         /// <param name="y">the top of the letters' line</param>
         /// <param name="most">a longer text is cut, and ends in "..."</param>
-        public void Write(string text, float x, float y, Ink ink, float most = float.PositiveInfinity)
+        /// <param name="asIs">without capitals</param>
+        public void Write(string text, float x, float y, Ink ink, float most = float.PositiveInfinity, bool asIs = false)
         {
-            text = text.ToUpperInvariant();
+            if (!asIs) text = text.ToUpperInvariant();
             if (Letters(text, 0, 0, null) > most)
             {
                 var runes = text.EnumerateRunes().Select(r => r.ToString()).ToList();

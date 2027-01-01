@@ -19,7 +19,7 @@ public sealed record PictureSet(IReadOnlyList<NamedPicture> Pictures, string Siz
 public static class ShipPictures
 {
     /// <summary>Raise it when the drawing changes, so that kept pictures are drawn again.</summary>
-    const int DrawingVersion = 3;
+    const int DrawingVersion = 4;
     public const int DefaultSize = 1024, MinSize = 128, MaxSize = 4096;
     public const string Drawn = "Drawn from the game's models: shapes and main paint color, without textures and decals.";
     static readonly string[] DeckNotes = ["Doors, ladders and passages between habs aren't shown.", "The game chooses them."];

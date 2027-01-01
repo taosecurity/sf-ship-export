@@ -165,6 +165,44 @@ public sealed class DrawingTests(MadeUpGame game) : Sandbox, IClassFixture<MadeU
         Assert.InRange(page.Width, 1000, 5000);
     }
 
+    /// <summary>The orange lines are whole, at the bottom, and no other text is beside or over them.</summary>
+    static void SaysWhatMadeIt(SKBitmap page, SKColor paper)
+    {
+        static bool orange(SKColor c) => c.Red > c.Blue + 60;
+        var colors = page.Pixels;
+        var rows = Enumerable.Range(0, page.Height).Where(y => colors.AsSpan(y * page.Width, page.Width).ToArray().Any(orange)).ToList();
+        Assert.True(rows.Count > 8, $"{rows.Count} orange rows");
+        Assert.InRange(rows[^1], page.Height * 8 / 10, page.Height - 2);
+        for (int y = rows[0]; y < page.Height; y++)
+        {
+            var row = colors[(y * page.Width)..((y + 1) * page.Width)];
+            Assert.Equal((paper, paper), (row[0], row[^1]));
+            Assert.DoesNotContain(row, c => c != paper && Math.Abs(c.Red - c.Blue) < 3 && Math.Abs(c.Red - paper.Red) > 20);   // gray text
+        }
+    }
+
+    [Fact]
+    public void Every_picture_and_the_movie_say_what_made_them()
+    {
+        Assert.Equal(["Made with SF Ship Export by Richard Bejtlich (taosecurity)", "https://github.com/taosecurity/sf-ship-export"], ProductInfo.MadeWith);
+        var ship = new Picture(8, 8, new byte[256]);
+        foreach (var (paper, color) in new[] { (Paper.Black, SKColors.Black), (Paper.White, SKColors.White) })
+            foreach (int size in new[] { ShipPictures.MinSize, ShipPictures.DefaultSize })
+            {
+                using var view = Decoded(PicturePage.Single(ship, ShipView.Of("port"), "Box", "", Many, 1, size, paper));
+                using var sheet = Decoded(PicturePage.Sheet([[("", ship)]], "Box", "", [ShipPictures.Drawn], Many, 1, size, paper));
+                using var deck = Decoded(PicturePage.Sheet([[("", ship)]], "Box", "", [], null, 1, size, paper));
+                foreach (var page in new[] { view, sheet, deck }) SaysWhatMadeIt(page, color);
+            }
+        // also with more statistics than a movie has room for in the usual size
+        var more = new StatBlock([.. Enumerable.Repeat(new StatLine("Class", "C"), 40)], Many.Systems, Many.Weapons, Many.Equipment);
+        foreach (var stats in new[] { Many, more })
+        {
+            using var movie = Decoded(PicturePage.Png(PicturePage.Movie("Box", "", stats, 1080)));
+            SaysWhatMadeIt(movie, SKColors.Black);
+        }
+    }
+
     [Fact]
     public void The_statistics_name_the_parts_that_do_the_work()
     {

@@ -37,8 +37,7 @@ RESULT: OK, 2 ship(s) from 3 save(s) and 0 ship file(s), 2 can be exported; 1 sh
 ```
 
 `FF000812` is the ship's number in the save. Both lines have the same one, because the ship got a new name in the last
-save. A layout is one design of a ship. The window shows the same list, with details, pictures, and deck plans beside
-it.
+save. A layout is one design of a ship. The window shows the same list, with details and pictures beside it.
 
 ## Install
 
@@ -74,15 +73,13 @@ These steps take you from a save to pictures, ship files, or a mod.
 2. **Click a ship in the list.** The newest one shows by itself. A ship that is in many saves is one line, as long as
    its name stays the same. If you changed a ship over time, choose an older layout above the pictures.
 3. **Look at it.** **Renders** has pictures from seven sides, a sheet with all of them, and a movie of the turning ship.
-   The other tabs have deck plans, details, and parts. The first ship takes some seconds.
+   Other tabs have details and parts. The first ship takes some seconds.
 4. **Check the ships you want.** Write them as ship files with the **Export** menu, or build a mod with the **Mod**
    menu.
 5. **Save the pictures.** **Export, The shown ship's renders (pictures)** saves the pictures of the ship that you see,
-   not of the checked ones. The movie is saved the same way. So are the deck plans, once you have opened the **Deck
-   plans** tab.
+   not of the checked ones. The movie is saved the same way.
 
-Each picture and deck plan is saved twice. One is on black, and one is on white for a printer. The white one's name ends
-in `-white`.
+Each picture is saved twice. One is on black, and one is on white for a printer. The white one's name ends in `-white`.
 
 If a ship is missing, choose **All my ships** above the list. A ship that shows "no part list" there can't be exported,
 and its name usually shows as "(no name)". The save holds a list of parts for a ship that you changed in the ship
@@ -140,7 +137,7 @@ Know these things before you share a mod.
 Open the program's folder in File Explorer, type `powershell` into the address bar, and press Enter. The first line below
 names the game's usual save folder, and it is needed again in each new PowerShell window. If your Documents folder is
 somewhere else, for example in OneDrive, change it. Put your ship's name in place of `Star Runner`. The new folders
-`MyShips`, `Pictures`, `Plans`, and `Movies` are made in the program's folder, so move them before you delete that one.
+`MyShips`, `Pictures`, and `Movies` are made in the program's folder, so move them before you delete that one.
 
 ```
 $saves = "$HOME\Documents\My Games\Starfield\Saves"
@@ -148,7 +145,6 @@ $saves = "$HOME\Documents\My Games\Starfield\Saves"
 .\sf-ship-export show $saves --ship "Star Runner"
 .\sf-ship-export export $saves --out MyShips
 .\sf-ship-export draw $saves --ship "Star Runner" --out Pictures
-.\sf-ship-export draw $saves --ship "Star Runner" --decks --out Plans
 .\sf-ship-export movie $saves --ship "Star Runner" --out Movies
 .\sf-ship-export --help
 ```
@@ -170,12 +166,11 @@ These are the limits of this version.
   can't be reached. If you also play on Steam, the saves from there work.
 - **The pictures have no textures or decals.** They are drawings from the game's models, with shapes and the main paint
   color. For a mod page, take your own screenshots in the game.
-- **There is no view from inside a ship yet.** The deck plans show each deck from above.
+- **There is no view from inside a ship yet.** The pictures show the outside.
 - **Objects that you placed inside a ship aren't in the mod.** The ship gets its parts' normal interiors.
 - **The numbers in Details are before skills, crew, and power settings.** They include the effects of equipment modules.
   The landing check was compared with the game's ship builder for only one ship.
 - **Price and missile damage aren't shown.** The program doesn't know them.
-- **Some deck plans can't be drawn.** A ship with a custom interior from a mod may show no deck.
 
 ## Privacy and removal
 
@@ -223,7 +218,7 @@ save, because it holds your character's name. An exported ship file is enough. R
 ## Our own work, and credits
 
 **Reading and writing ships is our own work.** We wrote the code that reads ships from saves, writes ship files, builds
-the mods, and draws the pictures and deck plans. We proved how a save stores a ship by studying the game itself and our
+the mods, and draws the pictures. We proved how a save stores a ship by studying the game itself and our
 own saves. The [format document](https://github.com/taosecurity/sf-save-reader/blob/main/FORMAT.md) of sf-save-reader
 shows the evidence. SF Ship Export holds no code from another ship tool. Richard Bejtlich develops the program, and
 Claude programs it.

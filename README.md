@@ -170,6 +170,7 @@ These are the limits of this version.
   can't be reached. If you also play on Steam, the saves from there work.
 - **The pictures have no textures or decals.** They are drawings from the game's models, with shapes and the main paint
   color. For a mod page, take your own screenshots in the game.
+- **There is no view from inside a ship yet.** The deck plans show each deck from above.
 - **Objects that you placed inside a ship aren't in the mod.** The ship gets its parts' normal interiors.
 - **The numbers in Details are before skills, crew, and power settings.** They include the effects of equipment modules.
   The landing check was compared with the game's ship builder for only one ship.

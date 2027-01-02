@@ -45,7 +45,6 @@ public static class ModPackage
         bool written = false;
         try
         {
-            File.Delete(numbers + ".tmp");   // BuildKit writes there first, and a link that came with the project would lead to another file
             var (built, masters, problems) = Builder.Build(project, game, temp, removeShips);
             cancel.ThrowIfCancellationRequested();
             int mistakes = problems.Count(p => !p.IsWarning), warnings = problems.Count - mistakes;

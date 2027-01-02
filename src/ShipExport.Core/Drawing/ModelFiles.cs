@@ -191,6 +191,9 @@ internal sealed partial class ModelFiles : IDisposable
             uint flags = b.U32();
             double[] t = [b.F32(), b.F32(), b.F32()], m = new double[9], rot = new double[9], pos = new double[3];
             for (int j = 0; j < 9; j++) m[j] = b.F32();
+            // The game places a model without its root's own turn: of its models with a turned root, 726 fit the size stored in
+            // their record only without the turn and 28 only with it. The root's scale does count (NOTES.md, 2027-01-02).
+            if (i == 0) m = [1, 0, 0, 0, 1, 0, 0, 0, 1];
             double scale = size * b.F32();
             b.I32();
             if ((flags & 1) != 0 || name.Contains("editormarker", StringComparison.OrdinalIgnoreCase)) continue;

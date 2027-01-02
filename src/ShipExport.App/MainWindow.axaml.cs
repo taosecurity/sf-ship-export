@@ -138,7 +138,10 @@ internal sealed partial class MainWindow : Window
     {
         if (_library is not { } l) return;
         int listed = (Ships.ItemsSource as List<ShipRow>)?.Count ?? 0, marked = _rows.Count(r => r.Checked), old = l.OldSaves;
-        Status.Text = string.Create(CultureInfo.InvariantCulture, $"{listed:N0} of {_rows.Count:N0} ship(s) listed, {marked:N0} checked. Read {l.Saves - old:N0} save(s) and {l.ShipFiles:N0} ship file(s)")
+        int hidden = ShowBox.SelectedIndex == 0 ? _rows.Count(r => r.Entry.Newest.Mine && !r.CanExport) : 0;
+        Status.Text = string.Create(CultureInfo.InvariantCulture, $"{listed:N0} of {_rows.Count:N0} ship(s) listed, {marked:N0} checked. ")
+                      + (hidden > 0 ? string.Create(CultureInfo.InvariantCulture, $"{hidden:N0} of your ships {(hidden == 1 ? "has" : "have")} no part list: choose All my ships to see {(hidden == 1 ? "it" : "them")}. ") : "")
+                      + string.Create(CultureInfo.InvariantCulture, $"Read {l.Saves - old:N0} save(s) and {l.ShipFiles:N0} ship file(s)")
                       + (old > 0 ? string.Create(CultureInfo.InvariantCulture, $"; {old:N0} save(s) are from an older game version.") : ".");
     }
 

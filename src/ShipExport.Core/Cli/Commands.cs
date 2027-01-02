@@ -261,29 +261,18 @@ public sealed class Commands(TextWriter output, TextWriter error, Logger log, Ap
         using var game = new Game(o["--data"]);
         var ship = Design(entry, game);
         var facts = new ShipFacts(ship, game);
-        var parts = ship.Parts.GroupBy(p => (p.Plugin, p.LocalId)).Select(g => (Key: $"{g.Key.LocalId:X6}:{g.Key.Plugin}", Name: g.First().Name ?? game.NameOf(g.Key.Plugin, g.Key.LocalId), Count: g.Count()))
-            .OrderBy(p => p.Name ?? "~", StringComparer.OrdinalIgnoreCase).ToList();
         if (o.On.Contains("--json"))
+        {
+            var parts = ship.Parts.GroupBy(p => (p.Plugin, p.LocalId)).Select(g => (Key: $"{g.Key.LocalId:X6}:{g.Key.Plugin}", Name: g.First().Name ?? game.NameOf(g.Key.Plugin, g.Key.LocalId), Count: g.Count()))
+                .OrderBy(p => p.Name ?? "~", StringComparer.OrdinalIgnoreCase).ToList();
             PrintJson(JsonSerializer.Serialize(new
             {
                 schemaVersion = 1, tool = $"{ProductInfo.Command} {ProductInfo.Version}", name = ship.Name, designer = ship.Designer, @class = facts.Class,
                 facts = facts.Facts.Select(f => new { heading = f.Heading, label = f.Label, value = f.Value }), needs = facts.Needs.Select(n => new { plugin = n.Name, official = n.Official, installed = n.Installed }),
                 parts = parts.Select(p => new { part = p.Key, name = p.Name, count = p.Count }), notes = facts.Notes,
             }, Indented));
-        else
-        {
-            Print(ship.Name + (ship.Designer == null ? "" : $", designed by {ship.Designer}"));
-            foreach (var h in facts.Facts.GroupBy(f => f.Heading))
-            {
-                Print($"{h.Key}");
-                foreach (var f in h) Print($"  {f.Label,-22} {f.Value}");
-            }
-            Print("Needs");
-            foreach (var n in facts.Needs) Print($"  {n.Name}{(n.Official ? "" : "  (a mod)")}{(n.Installed ? "" : "  not installed")}");
-            Print("Part list");
-            foreach (var p in parts.GroupBy(p => p.Name ?? p.Key)) Print($"  {p.Sum(x => x.Count),3} x {p.Key}");   // a mirrored part has a record of its own and the same name
-            foreach (var n in facts.Notes) Print($"Note: {n}");
         }
+        else foreach (var line in ShipText.Lines(ship, facts)) Print(line);
         return Result(facts.PartsNotFound == 0, $"{ship.Parts.Count} parts" + (facts.PartsNotFound > 0 ? $"; {facts.PartsNotFound} of them aren't in the installed game" : ""));
     }
 

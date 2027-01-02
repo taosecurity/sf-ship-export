@@ -61,8 +61,10 @@ public sealed class WindowTests(MadeUpGame game) : Sandbox, IClassFixture<MadeUp
         await Wait(w.OpenAsync([At("saves")]));
         Assert.Equal([false], w.Rows.Select(r => r.CanExport));
         Assert.Equal("None of these ships can be exported. Press F1 to see which ships work.", Message(w));
+        Assert.StartsWith("0 of 1 ship(s) listed, 0 checked. 1 of your ships has no part list: choose All my ships to see it. Read 1 save(s)", Find<TextBlock>(w, "Status").Text);
         Find<ComboBox>(w, "ShowBox").SelectedIndex = 1;
         Dispatcher.UIThread.RunJobs();
+        Assert.StartsWith("1 of 1 ship(s) listed, 0 checked. Read 1 save(s)", Find<TextBlock>(w, "Status").Text);
         Find<ListBox>(w, "Ships").SelectedIndex = 0;
         Dispatcher.UIThread.RunJobs();
         await Wait(w.Showing);
@@ -95,6 +97,52 @@ public sealed class WindowTests(MadeUpGame game) : Sandbox, IClassFixture<MadeUp
             await Wait(w.ExportShipsAsync(At("out")));
             Assert.Equal(["Second.ship.json"], Directory.GetFiles(At("out")).Select(Path.GetFileName));
             NothingPrivateIn(At("out"));
+            await Wait(w.SaveDetailsAsync(At("text")));
+            var text = File.ReadAllText(Assert.Single(Directory.GetFiles(At("text"), "*-details.txt")));
+            foreach (var line in Find<ListBox>(w, "Details").Items.Concat(Find<ListBox>(w, "Parts").Items))
+                foreach (var shown in line switch { HeadingLine h => [h.Text == "Notes" ? "Note: " : h.Text], FactLine f => [f.Value.Replace(" (not installed)", "")], NoteLine n => [n.Text], PartLine p => [$"{p.Count} x {p.Name}  ({p.Plugin})"], _ => Array.Empty<string>() })
+                    Assert.Contains(shown, text);
+            Assert.EndsWith(string.Join(Environment.NewLine, ProductInfo.MadeWith) + Environment.NewLine, text);
+            NothingPrivateIn(At("text"));
+        }
+        finally { w.Close(); }
+    }
+
+    [AvaloniaFact]
+    public async Task A_click_on_a_part_highlights_it_and_its_pictures_can_be_saved()
+    {
+        Save("Save11_AA.sfs"); Save("Save12_AA.sfs", ship: "Second");
+        var w = Window();
+        try
+        {
+            await Wait(w.OpenAsync([At("saves")]));
+            await Wait(w.Showing);
+            var pane = Find<PicturePane>(w, "PartPictures");
+            Click(Find<MenuItem>(w, "ExportPart"));
+            Assert.Contains("click a part", Message(w));
+            Find<TabControl>(w, "Tabs").SelectedItem = Find<TabItem>(w, "PartTab");
+            Dispatcher.UIThread.RunJobs();
+            Assert.StartsWith("Click a part", pane.Line.Text);
+            var parts = Find<ListBox>(w, "Parts");
+            w.UpdateLayout();
+            var rows = parts.GetVisualDescendants().OfType<ListBoxItem>().ToList();
+            MouseClick(w, rows[0]);
+            MouseClick(w, rows[1]);   // before the first one is drawn
+            await Wait(w.Showing);
+            Assert.Equal(7, pane.Count);
+            Assert.Equal(7, pane.Set!.Pictures.Count);
+            await Wait(w.SavePicturesAsync(pane, At("out")));
+            var files = Directory.GetFiles(At("out")).Select(Path.GetFileName).ToList();
+            Assert.Equal(14, files.Count);
+            Assert.All(files, f => Assert.Contains($"-{((PartLine)rows[1].DataContext!).Name}-", f));
+            NothingPrivateIn(At("out"));
+            // another ship has other parts
+            Find<ListBox>(w, "Ships").SelectedItem = w.Rows.First(r => r.Name != Find<TextBlock>(w, "ShipTitle").Text && r.CanExport && r.Entry.Newest.Mine);
+            Dispatcher.UIThread.RunJobs();
+            await Wait(w.Showing);
+            Assert.Null(pane.Set);
+            Assert.Equal(0, pane.Count);
+            Assert.StartsWith("Click a part", pane.Line.Text);
         }
         finally { w.Close(); }
     }
@@ -574,9 +622,10 @@ public sealed class WindowTests(MadeUpGame game) : Sandbox, IClassFixture<MadeUp
                 Dispatcher.UIThread.RunJobs();
                 await Wait(w.Showing);
                 Readable(w, $"tab {tab}", 20);
-                if (tabs.SelectedContent is not ListBox lines) continue;
+                if ((tabs.SelectedContent as Control)?.GetSelfAndVisualDescendants().OfType<ListBox>().FirstOrDefault(l => l.Items.Any(i => i is FactLine or PartLine)) is not { } lines) continue;
                 lines.SelectedIndex = lines.Items.Select((l, i) => (l, i)).First(l => l.l is FactLine or PartLine).i;
                 Dispatcher.UIThread.RunJobs();
+                await Wait(w.Showing);
                 Readable(w, $"tab {tab} with a selected line", 20);
             }
             // each area has its own color, and the selected row isn't the color of the strip above it

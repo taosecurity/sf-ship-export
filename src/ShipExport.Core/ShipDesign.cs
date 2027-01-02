@@ -52,7 +52,8 @@ public sealed class ShipDesign
         {
             var (id, plugin) = Key(p.GetProperty("part").GetString()!);
             float[]?[]? paint = p.TryGetProperty("paint", out var c) && c.ValueKind == JsonValueKind.Array ? [.. c.EnumerateArray().Select(Color)] : null;
-            return new DesignPart(p.GetProperty("id").GetInt32(), plugin, id, Text(p, "name"), Numbers(p.GetProperty("position")), Numbers(p.GetProperty("rotation")), paint);
+            // a ship file of 0.1.4 or older can hold names with the tag that the game leaves out
+            return new DesignPart(p.GetProperty("id").GetInt32(), plugin, id, Text(p, "name") is { } name ? GameData.WithoutTag(name) : null, Numbers(p.GetProperty("position")), Numbers(p.GetProperty("rotation")), paint);
         })];
         var inside = root.GetProperty("decorations").EnumerateArray().ToList();
         (Decorations, PlacedDecorations) = (inside.Count, inside.Count(o => o.GetProperty("placed").GetBoolean()));

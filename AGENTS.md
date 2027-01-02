@@ -31,7 +31,7 @@ An argument that isn't a command opens the window. So start every line with a co
 sf-ship-export --version
 ```
 
-It prints `sf-ship-export 0.1.4` and exits 0.
+It prints `sf-ship-export 0.1.5` and exits 0.
 
 ## 5. Common tasks
 

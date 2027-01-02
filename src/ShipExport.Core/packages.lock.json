@@ -26,9 +26,9 @@
       },
       "Taosecurity.Starfield.BuildKit": {
         "type": "Direct",
-        "requested": "[0.12.0, 0.12.0]",
-        "resolved": "0.12.0",
-        "contentHash": "fEsPqI10cZrccfD9XHsX6Q/t/OTs0Km023VT7H5fWoUdPdPMvWTYxV7w9hQXvkfv/Fu2RdgWfeqMLjNeWW5hUg==",
+        "requested": "[0.14.0, 0.14.0]",
+        "resolved": "0.14.0",
+        "contentHash": "P138cBRYidxyjwslhBCKDzjmfHUzUDclBP78lEYVS95S6nYrJ9QuOmh/KN5inrKrJzkibhs6i+y7c33nlPzBSQ==",
         "dependencies": {
           "Mutagen.Bethesda.Starfield": "[0.55.0]"
         }
@@ -289,7 +289,7 @@
         "dependencies": {
           "K4os.Compression.LZ4": "[1.3.10, 1.3.10]",
           "SharpCompress": "[0.50.12, 0.50.12]",
-          "Taosecurity.Starfield.BuildKit": "[0.12.0, 0.12.0]"
+          "Taosecurity.Starfield.BuildKit": "[0.14.0, 0.14.0]"
         }
       },
       "sfsavereader.snapshot": {

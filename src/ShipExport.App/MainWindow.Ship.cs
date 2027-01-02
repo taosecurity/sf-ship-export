@@ -16,10 +16,12 @@ internal sealed partial class MainWindow
 
     private void SetUpShip()
     {
-        foreach (var pane in new[] { Pictures, Decks }) pane.Explain = Explain;
+        foreach (var pane in new[] { Pictures, Decks, PartPictures }) pane.Explain = Explain;
         Pictures.Movie = ReadMovieAsync;
         Pictures.Clear(Start);
         Decks.Clear(Start);
+        PartPictures.Clear("");
+        Parts.SelectionChanged += (_, _) => { if (Parts.SelectedItem is PartLine line && _design != null) Showing = ShowPartAsync(line.Kind); };
         Details.ItemsSource = Parts.ItemsSource = new object[] { new NoteLine(Start) };
         Ships.SelectionChanged += (_, _) => PickShip(Ships.SelectedItem as ShipRow);
         // a click on a ship's box shows the ship too, as one on its name does
@@ -66,6 +68,8 @@ internal sealed partial class MainWindow
         _shipCancel.Cancel();
         var cancel = (_shipCancel = new()).Token;
         _design = null;
+        (_part, _highlights) = (null, null);
+        PartPictures.Clear("");
         Details.ItemsSource = Parts.ItemsSource = null;
         ShipSource.IsVisible = row != null;
         ShipTitle.Text = row?.Name ?? PickOne;
@@ -83,17 +87,18 @@ internal sealed partial class MainWindow
         Decks.Clear("Reading the ship...");
         try
         {
-            var (design, facts, parts) = await WithGameAsync(game =>
+            var (design, facts) = await WithGameAsync(game =>
             {
                 var d = ShipDesign.Open(from, game);
                 cancel.ThrowIfCancellationRequested();
-                return (d, new ShipFacts(d, game), PartLines(d, game));
+                return (d, new ShipFacts(d, game));
             }, cancel);
             if (_closed || cancel.IsCancellationRequested) return;
             (_design, _facts) = (design, facts);
             ShipTitle.Text = SafeText.OneLine(design.Name + (design.Designer is { } by ? $", designed by {by}" : ""));
             Details.ItemsSource = DetailLines(facts);
-            Parts.ItemsSource = parts;
+            Parts.ItemsSource = facts.Parts.Select(p => new PartLine(p)).ToList();
+            PartPictures.Clear("Click a part to see it in color on the ship, with its statistics.");
             Decks.Clear("");
             if (DeckTab.IsSelected) await ShowDecksAsync(design, facts, cancel);
             await DrawAsync(Pictures, design, facts, decks: false, cancel);
@@ -107,6 +112,33 @@ internal sealed partial class MainWindow
             Decks.Clear(text);
             Details.ItemsSource = new object[] { new NoteLine(text) };
         }
+    }
+
+    private CancellationTokenSource _partCancel = new();
+    private PartKind? _part;              // the one whose pictures are in the Parts tab
+    private PartPictures? _highlights;    // the shown ship's models, kept because reading them takes longest
+
+    /// <summary>Draws the ship with one part highlighted.</summary>
+    private async Task ShowPartAsync(PartKind part)
+    {
+        _partCancel.Cancel();
+        var cancel = (_partCancel = CancellationTokenSource.CreateLinkedTokenSource(_shipCancel.Token)).Token;
+        var design = _design!;
+        _part = part;
+        PartPictures.Clear("Drawing the part...");
+        try
+        {
+            var progress = new Progress<NamedPicture>(p => { if (!cancel.IsCancellationRequested && PartPictures.Set == null) PartPictures.Add(p); });
+            var models = _highlights;
+            models ??= await WithGameAsync(game => Core.Drawing.PartPictures.Of(design, game, cancel), cancel);
+            if (cancel.IsCancellationRequested) return;
+            _highlights = models;
+            var set = await WithGameAsync(_ => models.Draw(part, progress: progress, cancel: cancel), cancel);
+            if (_closed || cancel.IsCancellationRequested) return;
+            PartPictures.Finish(set, string.Join(" ", set.Notes));
+        }
+        catch (OperationCanceledException) { }   // another part or ship was picked
+        catch (Exception e) { if (!_closed && !cancel.IsCancellationRequested) PartPictures.Clear(Explain(e)); }
     }
 
     private Task ShowDecksAsync(ShipDesign design, ShipFacts facts, CancellationToken cancel) => DrawAsync(Decks, design, facts, decks: true, cancel);
@@ -146,8 +178,4 @@ internal sealed partial class MainWindow
         lines.AddRange(facts.Notes.Select(n => new NoteLine(SafeText.OneLine(n))));
         return lines;
     }
-
-    private static List<PartLine> PartLines(ShipDesign design, Game game) =>
-        [.. design.Parts.GroupBy(p => (Name: p.Name ?? game.NameOf(p.Plugin, p.LocalId) ?? $"{p.LocalId:X6}", p.Plugin))
-            .Select(g => new PartLine(g.Count(), SafeText.OneLine(g.Key.Name), SafeText.OneLine(g.Key.Plugin))).OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase)];
 }

@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.1.5 (2027-01-02)
+
+### What's new
+
+**Highlight a part.** Click a part in the **Parts** tab. The ship turns gray, the part turns orange, and its statistics stand below it. **Export, The highlighted part's pictures** saves all seven sides.
+
+**Save a ship's details as a text file.** **Export, The shown ship's details and parts (text file)** writes what the **Details** and **Parts** tabs show. Each part's line now ends with the plugin that the part comes from. The command `show` prints the same lines.
+
+**Deck plans are easier to read.** A deck plan shows the inside of one deck from above, without its roof. Most furniture is now orange, and the rest is gray. Each deck fills its own picture.
+
+**The window says when ships aren't listed.** The line at the bottom counts your ships that have no part list, and says how to see them.
+
+### Fixes
+
+- **Ships with more than 30 million triangles can be drawn.** The program said that such a ship has too many triangles to draw. A test ship with 129 million triangles took about 2 GB of memory. That test used 52 copies of one ship, so a ship with many different large models takes more.
+- **Some parts were drawn the wrong way around.** A player saw a slab on the picture of a ship that has no such part. It was a part from a mod, drawn half a turn off. A few small objects of the game itself had the same fault.
+- **Parts from a mod could count as grav drives.** Some mods give habs a little grav jump thrust. The program took such a hab for a second grav drive, and said that the ship can't jump. It now tells grav drives and reactors by the ship builder's own menu, as the game does.
+- **Names no longer show `<ID=...>`.** Some mods put such a tag into the names of their parts.
+
+Pictures say "Skill and crew bonuses not included" in place of "before skills and crew". The numbers mean the same. The first time you look at a ship after the update, its pictures are drawn again.
+
+### Example
+
+This example prints what the text file holds for the ship Grayfox. Three dots stand for lines that are left out here.
+
+    > sf-ship-export show Grayfox.ship.json
+    Grayfox
+    Ship
+      Class                  C
+      Parts                  63
+    ...
+    Part list
+        1 x 120LD Landing Bay  (Starfield.esm)
+        1 x 200CM Ballast Shielded Cargo Hold  (Starfield.esm)
+        1 x 28T Defender Shield Generator  (Starfield.esm)
+    ...
+    RESULT: OK, 63 parts
+
 ## 0.1.4 (2027-01-01)
 
 ### What's new

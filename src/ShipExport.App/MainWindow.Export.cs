@@ -24,10 +24,16 @@ internal sealed partial class MainWindow
         };
         ExportPictures.Click += async (_, _) => await ExportPicturesAsync(Pictures, "Pick a ship first. Its renders can be saved when they are drawn.");
         ExportDecks.Click += async (_, _) => await ExportPicturesAsync(Decks, "Pick a ship and open its Deck plans tab first. The plans can be saved when they are drawn.");
+        ExportPart.Click += async (_, _) => await ExportPicturesAsync(PartPictures, "Pick a ship and click a part in its Parts tab first. The pictures can be saved when they are drawn.");
         ExportMovie.Click += async (_, _) =>
         {
             if (_design == null) { ShowMessage("Pick a ship first.", []); return; }
             if (await PickFolder("Pick a folder for the movie") is { } folder) await SaveMovieAsync(folder);
+        };
+        ExportDetails.Click += async (_, _) =>
+        {
+            if (_design == null) { ShowMessage("Pick a ship first.", []); return; }
+            if (await PickFolder("Pick a folder for the text file") is { } folder) await SaveDetailsAsync(folder);
         };
         NewMod.Click += async (_, _) => await NewModAsync();
         AddToMod.Click += async (_, _) =>
@@ -74,8 +80,16 @@ internal sealed partial class MainWindow
 
     internal Task SavePicturesAsync(PicturePane pane, string folder) => WorkAsync("Writing pictures...", cancel =>
     {
-        var files = ShipPictures.Save(pane.Set!, _design!, folder);
+        var files = ShipPictures.Save(pane.Set!, _design!, folder, pane == PartPictures ? _part!.Name : null);
         ShowMessage($"Wrote {files.Count} picture(s) to {Path.GetDirectoryName(files[0])}.", [.. files.Select(f => Path.GetFileName(f)!)]);
+        return Task.CompletedTask;
+    });
+
+    /// <summary>Writes what the Details and Parts tabs show as one text file.</summary>
+    internal Task SaveDetailsAsync(string folder) => WorkAsync("Writing the text file...", cancel =>
+    {
+        var file = ShipText.Save(_design!, _facts!, folder);
+        ShowMessage($"Wrote {Path.GetFileName(file)} to {Path.GetDirectoryName(file)}.", []);
         return Task.CompletedTask;
     });
 

@@ -19,17 +19,18 @@ public sealed record PictureSet(IReadOnlyList<NamedPicture> Pictures, string Siz
 public static class ShipPictures
 {
     /// <summary>Raise it when the drawing changes, so that kept pictures are drawn again.</summary>
-    const int DrawingVersion = 4;
+    const int DrawingVersion = 7;
     public const int DefaultSize = 1024, MinSize = 128, MaxSize = 4096;
     public const string Drawn = "Drawn from the game's models: shapes and main paint color, without textures and decals.";
     static readonly string[] DeckNotes = ["Doors, ladders and passages between habs aren't shown.", "The game chooses them."];
     static readonly string[][] SheetRows = [["port", "starboard"], ["top", "tilted", "bottom"], ["bow", "stern"]];
 
     /// <summary>Writes pictures as ship-view.png, and on white as ship-view-white.png, into a folder.</summary>
+    /// <param name="part">the highlighted part, whose name comes after the ship's</param>
     /// <returns>the files: first all on black, then all on white</returns>
-    public static IReadOnlyList<string> Save(PictureSet set, ShipDesign ship, string folder)
+    public static IReadOnlyList<string> Save(PictureSet set, ShipDesign ship, string folder, string? part = null)
     {
-        var stem = Stem(ship.Name);
+        var stem = Stem(ship.Name) + (part == null ? "" : "-" + Stem(part));
         return OutputFile.WriteNew(folder, [.. set.Pictures.Select(p => ($"{stem}-{p.Name}.png", p.Png)), .. set.Pictures.Select(p => ($"{stem}-{p.Name}-white.png", p.White))], "picture");
     }
 
@@ -37,7 +38,7 @@ public static class ShipPictures
     internal static string Stem(string ship) => SfsReader.ShipFile.FileNames([ship])[0][..^ShipDesign.Extension.Length];
 
     /// <summary>Draws a page on both papers at once.</summary>
-    static NamedPicture OnBoth(string name, Func<Paper, byte[]> page)
+    internal static NamedPicture OnBoth(string name, Func<Paper, byte[]> page)
     {
         var white = Task.Run(() => page(Paper.White));
         return new(name, page(Paper.Black), white.GetAwaiter().GetResult());
@@ -74,17 +75,29 @@ public static class ShipPictures
         var model = ShipModel.Of(scene, game.Models, plan: true, cancel);
         double scale = model.ScaleFor(size);
         var top = ShipView.Of("top");
+        Picture Deck(int i, double s, int pixels) => model.Draw(top, s, pixels, floors[i], i + 1 < floors.Count ? floors[i + 1] - ShipModel.CutBelow : float.PositiveInfinity);
         var plans = new List<(string, Picture)>();
         for (int i = 0; i < floors.Count; i++)
         {
             cancel.ThrowIfCancellationRequested();
-            float next = i + 1 < floors.Count ? floors[i + 1] - ShipModel.CutBelow : float.PositiveInfinity;
-            plans.Add(($"deck {i + 1}", PicturePage.Crop(model, top, model.Draw(top, scale, size, floors[i], next), scale)));
+            plans.Add(($"deck {i + 1}", PicturePage.Crop(model, top, Deck(i, scale, size), scale)));
         }
-        const string how = "Deck 1 is the lowest. Bow up. Decorations are orange.";
+        const string how = "Deck 1 is the lowest. Bow up. Furniture and decorations are orange.";
         var pictures = new List<NamedPicture>();
         if (plans.Count > 1) pictures.Add(OnBoth("decks", paper => PicturePage.Sheet([plans], ship.Name, "All decks. " + how, DeckNotes, null, scale, size, paper)));
-        pictures.AddRange(plans.Select((p, i) => OnBoth($"deck{i + 1}", paper => PicturePage.Sheet([[("", p.Item2)]], ship.Name, $"Deck {i + 1} of {plans.Count}. {how}", DeckNotes, null, scale, size, paper))));
+        for (int i = 0; i < plans.Count; i++)
+        {
+            cancel.ThrowIfCancellationRequested();
+            // a deck on its own page is drawn again, so large that it fills the page
+            var (deck, larger) = (PicturePage.Covered(plans[i].Item2), scale);
+            double zoom = Math.Min(0.92 * size / Math.Max(deck.Width, deck.Height), (double)MaxSize / size);
+            if (zoom > 1)
+            {
+                larger = scale * zoom;
+                deck = PicturePage.Covered(Deck(i, larger, (int)Math.Ceiling(size * zoom)));
+            }
+            pictures.Add(OnBoth($"deck{i + 1}", paper => PicturePage.Sheet([[("", deck)]], ship.Name, $"Deck {i + 1} of {plans.Count}. {how}", DeckNotes, null, larger, size, paper)));
+        }
         return new(pictures, "", Notes(model));   // the model is only the inside, so its size isn't the ship's
     }
 

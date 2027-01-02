@@ -49,4 +49,10 @@ internal sealed record HeadingLine(string Text);
 /// <param name="Look">something is missing, so the line has a mark</param>
 internal sealed record FactLine(string Label, string Value, bool Look = false);
 internal sealed record NoteLine(string Text);
-internal sealed record PartLine(int Count, string Name, string Plugin);
+/// <summary>A part in the Parts tab. A click on it highlights it on the ship.</summary>
+internal sealed record PartLine(PartKind Kind)
+{
+    public int Count => Kind.Count;
+    public string Name { get; } = SafeText.OneLine(Kind.Name);
+    public string Plugin { get; } = SafeText.OneLine(Kind.Plugin);
+}

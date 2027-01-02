@@ -17,7 +17,7 @@ internal static class PicturePage
         Orange = new(new(232, 135, 40), new(232, 135, 40));   // as the decorations on a deck plan, ShipModel.Decoration
     /// <summary>Chakra Petch Medium comes with the program, so that a picture looks the same on every PC.</summary>
     static readonly SKTypeface Face = SKTypeface.FromStream(typeof(PicturePage).Assembly.GetManifestResourceStream("ChakraPetch-Medium.ttf"));
-    const string BeforeSkills = "Stats are before skills and crew.";
+    const string NoBonuses = "Skill and crew bonuses not included";
 
     public static byte[] Png(Picture picture)
     {
@@ -58,9 +58,24 @@ internal static class PicturePage
         int size = p.Width, pad = Math.Max(6, size / 50);
         var (low, high) = model.Extent(view.Basis());
         int w = Math.Min(size, (int)Math.Ceiling((high.X - low.X) * scale) + 2 * pad), h = Math.Min(size, (int)Math.Ceiling((high.Z - low.Z) * scale) + 2 * pad);
-        int left = (size - w) / 2, top = (size - h) / 2;
+        return Cut(p, (size - w) / 2, (size - h) / 2, w, h);
+    }
+
+    /// <summary>Cuts a picture down to what is drawn in it.</summary>
+    public static Picture Covered(Picture p)
+    {
+        int left = p.Width, right = -1, top = p.Height, bottom = -1;
+        for (int y = 0; y < p.Height; y++)
+            for (int x = 0; x < p.Width; x++)
+                if (p.Rgba[4 * (y * p.Width + x) + 3] != 0) (left, right, top, bottom) = (Math.Min(left, x), Math.Max(right, x), Math.Min(top, y), Math.Max(bottom, y));
+        if (right < 0) return p;
+        return Cut(p, left, top, right - left + 1, bottom - top + 1);
+    }
+
+    static Picture Cut(Picture p, int left, int top, int w, int h)
+    {
         var rgba = new byte[w * h * 4];
-        for (int y = 0; y < h; y++) Array.Copy(p.Rgba, 4 * ((top + y) * size + left), rgba, 4 * y * w, 4 * w);
+        for (int y = 0; y < h; y++) Array.Copy(p.Rgba, 4 * ((top + y) * p.Width + left), rgba, 4 * y * w, 4 * w);
         return new(w, h, rgba);
     }
 
@@ -71,7 +86,8 @@ internal static class PicturePage
     /// <param name="ship">the view, cut down to the ship</param>
     /// <param name="scale">pixels a meter in the picture</param>
     /// <param name="size">the size of the uncut picture</param>
-    public static byte[] Single(Picture ship, ShipView view, string name, string measured, StatBlock stats, double scale, int size, Paper paper = Paper.Black)
+    /// <param name="part">the highlighted part, whose statistics stand below the ship in place of the ship's</param>
+    public static byte[] Single(Picture ship, ShipView view, string name, string measured, StatBlock stats, double scale, int size, Paper paper = Paper.Black, PartKind? part = null)
     {
         int wide = Math.Max(size, Narrowest);
         float u = wide / 1024f, edge = 24 * u;
@@ -83,9 +99,10 @@ internal static class PicturePage
         float above = tilted ? 140 * u : 105 * u;
         float top = Math.Max((size - ship.Height) / 2f, above), foot = top + ship.Height + Math.Max((size - ship.Height) / 2f, below);
         using var measure = new Pen(null, 19 * u, paper);
-        var upper = new[] { new Column("Ship", stats.Ship), new Column("Systems", stats.Systems) };
-        var weapons = new Column("Weapons", stats.Weapons, "Before skills and crew");
-        float upperHigh = High(measure, upper), credit = foot + 16 * u + upperHigh + 24 * u + High(measure, [weapons]), high = credit + 14 * u + MadeWithHigh(u) + edge;
+        Column[] upper = [new("Ship", stats.Ship), new("Systems", stats.Systems)], lower = [new("Weapons", stats.Weapons, NoBonuses)];
+        if (part != null) (upper, lower) = ([new("Highlighted", [new("Part", ShipFacts.Short(part.Name)), new("On this ship", ShipFacts.Number(part.Count))])],
+            [new(part.Count > 1 ? "Statistics per part" : "Statistics", part.Lines.Count > 0 ? part.Lines : [new(null, "none")], NoBonuses)]);
+        float upperHigh = High(measure, upper), credit = foot + 16 * u + upperHigh + 24 * u + High(measure, lower), high = credit + 14 * u + MadeWithHigh(u) + edge;
 
         using var page = Blank(wide, (int)Math.Ceiling(high), paper);
         using var canvas = new SKCanvas(page);
@@ -112,7 +129,7 @@ internal static class PicturePage
         else Bar(pen, edge, foot - 39 * u, bar, scale);
         float at = foot + 16 * u;
         Columns(pen, upper, edge, at, wide - 2 * edge);
-        Columns(pen, [weapons], edge, at + upperHigh + 24 * u, wide - 2 * edge);
+        Columns(pen, lower, edge, at + upperHigh + 24 * u, wide - 2 * edge);
         MadeWith(canvas, edge, credit + 14 * u, u, paper);
         canvas.Flush();
         return Encoded(page, SKEncodedImageFormat.Png, 100);
@@ -168,7 +185,7 @@ internal static class PicturePage
         {
             float at = y + 40 * u + notes.Count * 32 * u + 30 * u;
             Columns(block, columns, edge, at, wide - 2 * edge);
-            small.Write(BeforeSkills, edge, at + High(block, columns) + 8 * u, Quiet);
+            small.Write(NoBonuses, edge, at + High(block, columns) + 8 * u, Quiet);
         }
         MadeWith(canvas, edge, page.Height - edge - MadeWithHigh(u), u, paper);
         canvas.Flush();
@@ -194,7 +211,7 @@ internal static class PicturePage
             Columns(pen, [c], left, y, wide);
             y += High(pen, [c]) + pen.Size;
         }
-        pen.Write(BeforeSkills, left, y, Quiet, most: wide);
+        pen.Write(NoBonuses, left, y, Quiet, most: wide);
         MadeWith(canvas, left, credit, u, Paper.Black);
         canvas.Flush();
         var rgba = new byte[page.Width * page.Height * 4];

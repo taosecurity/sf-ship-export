@@ -19,7 +19,7 @@ public sealed record StatBlock(IReadOnlyList<StatLine> Ship, IReadOnlyList<StatL
 /// <summary>A plugin that a ship's parts come from.</summary>
 public sealed record NeededPlugin(string Name, bool Official, bool Installed);
 
-/// <summary>A ship's statistics from the game's records, as the ship builder shows them before skills and crew.</summary>
+/// <summary>A ship's statistics from the game's records, as the ship builder shows them without the bonuses of skills and crew.</summary>
 public sealed class ShipFacts
 {
     /// <summary>The ship's class (A, B, C or M), or null when no part has one.</summary>
@@ -31,6 +31,8 @@ public sealed class ShipFacts
     public IReadOnlyList<string> Notes { get; }
     /// <summary>The short form for the pictures and the movie.</summary>
     public StatBlock Stats { get; }
+    /// <summary>The ship's parts, one line for each name and plugin, by name.</summary>
+    public IReadOnlyList<PartKind> Parts { get; }
 
     /// <summary>What the program can't work out, so nobody takes a missing number for zero.</summary>
     public const string NotKnown = "Not known: price and missile damage.";
@@ -82,13 +84,14 @@ public sealed class ShipFacts
         Facts = [.. facts.Where(f => f.Heading == "Ship"), .. facts.Where(f => f.Heading != "Ship")];
 
         Stats = Block(design, game, reader, stats, values);
+        Parts = PartKind.Of(design, game, reader, stats);
 
         var notes = new List<string>(design.Notes);
         if (PartsNotFound > 0) notes.Insert(0, $"{PartsNotFound} of the parts aren't in the installed game, so the statistics leave them out and the ship can't be built here.");
         if (stats.Changed.Count + stats.ChangedSettings.Count > 0) notes.Add($"A mod changes {stats.Changed.Count + stats.ChangedSettings.Count} record(s) behind these numbers. The numbers are the changed ones.");
         if (stats.Unusable.Count > 0) notes.Add($"A number in {string.Join(", ", stats.Unusable)} can't be used, so the statistics can be off.");
         foreach (var m in stats.NotUnderstood.Select(x => ModuleName(x.Module)).Distinct()) notes.Add($"{m} has an effect that isn't in these numbers.");
-        notes.Add("The numbers are before skills, crew and power settings. The effects of equipment modules are in them. " + NotKnown);
+        notes.Add("The numbers don't include bonuses from skills and crew, or your power settings. They include the effects of equipment modules. " + NotKnown);
         Notes = notes;
     }
 
@@ -105,9 +108,12 @@ public sealed class ShipFacts
         static List<StatLine> Lines(string? label, IEnumerable<string> names, string end, bool one = false) =>
             [.. names.GroupBy(n => n).Select((g, i) => new StatLine(i == 0 ? label : null, g.Count() == 1 && !one ? g.Key : $"{g.Count()} x {g.Key}", i == 0 ? end : ""))];
         var modules = stats.Modules.Select(m => m.Part.Id).ToHashSet();
-        List<StatLine> System(string label, string end, params string[] keys)
+        List<StatLine> System(string label, string end, uint? category, params string[] keys)
         {
-            // a part is the reactor when its own record has reactor power, and so on; a module that only adds to a number isn't one
+            // The game tells a reactor by its category in the ship builder's menu, and so on: a mod's hab can add to the number too.
+            var inMenu = category is { } c ? stats.PartsIn(c).Select(p => p.Id).ToHashSet() : [];
+            if (inMenu.Count > 0) return Lines(label, design.Parts.Where(p => inMenu.Contains(p.Id)).Select(NameOf), end);
+            // without one from the menu, a part is the reactor when its own record has reactor power; a module that only adds to a number isn't one
             var kinds = ShipStats.Kinds.Where(k => keys.Contains(k.Key)).Select(k => new FormKey(Game.MainPlugin, k.ActorValue)).ToList();
             var its = design.Parts.Where(p => !modules.Contains(p.Id) && reader.ShipRecordOf(new(p.Plugin, p.LocalId)) is { } r && kinds.Any(k => r.Values.GetValueOrDefault(k) > 0)).ToList();
             return its.Count == 0 ? [new(label, "none")] : Lines(label, its.Select(NameOf), end);
@@ -130,8 +136,8 @@ public sealed class ShipFacts
                 new("Crew", Whole("crew")), new("Passengers", Whole("passengerSlots")), new("Fuel", Whole("fuel")),
             ],
             Few([
-                .. System("Reactor", $"{Whole("reactorPower")} power", "reactorPower"), .. System("Engines", $"speed {Whole("topSpeed")}", "engineThrust", "engineMaxPower"),
-                .. System("Grav drive", jump, "gravJumpThrust"), .. System("Shield", Whole("shieldHealth"), "shieldHealth"), .. System("Jammer", "", "scanJammer"),
+                .. System("Reactor", $"{Whole("reactorPower")} power", ShipStats.ReactorCategory, "reactorPower"), .. System("Engines", $"speed {Whole("topSpeed")}", ShipStats.EngineCategory, "engineThrust", "engineMaxPower"),
+                .. System("Grav drive", jump, ShipStats.GravDriveCategory, "gravJumpThrust"), .. System("Shield", Whole("shieldHealth"), ShipStats.ShieldCategory, "shieldHealth"), .. System("Jammer", "", null, "scanJammer"),
                 new("Mobility", stats.Mobility is { } m ? $"{m.Value} of 100" : "not known"),
             ]),
             weapons.Count > 0 ? Few(weapons) : [new(null, "none")],
@@ -154,8 +160,8 @@ public sealed class ShipFacts
         : $"{(l.Enough ? "enough" : "not enough")}: rating {Number(l.Rating)}, {Number(l.Needed)} needed";
 
     /// <summary>What a module does to the numbers shown, such as " (mass -20%)".</summary>
-    static string Effects(EquipmentModule m) => m.Effects.Where(e => e.Use == EffectUse.Counted).ToList() is not { Count: > 0 } counted ? ""
+    internal static string Effects(EquipmentModule m) => m.Effects.Where(e => e.Use == EffectUse.Counted).ToList() is not { Count: > 0 } counted ? ""
         : $" ({string.Join(", ", counted.Select(e => $"{e.Statistic!.Label} {(e.Change > 0 ? "+" : "")}{Number(e.Percent ? e.Change * 100 : e.Change)}{(e.Percent ? "%" : "")}"))})";
 
-    static string Number(double v) => v.ToString("#,0.##", CultureInfo.InvariantCulture);
+    internal static string Number(double v) => v.ToString("#,0.##", CultureInfo.InvariantCulture);
 }

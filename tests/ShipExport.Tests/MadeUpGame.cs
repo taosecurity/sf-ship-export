@@ -18,7 +18,7 @@ public sealed class MadeUpGame : IDisposable
 
     public static FormKey Key(uint id) => new(ModKey.FromFileName("Starfield.esm"), id);
 
-    public const uint Cockpit = 0x900, Reactor = 0x901, Engine = 0x902, Gear = 0x903, Bay = 0x904, GravDrive = 0x905, Docker = 0x906, Weapon = 0x907, Hull = 0x908, Decoration = 0x909;
+    public const uint Cockpit = 0x900, Reactor = 0x901, Engine = 0x902, Gear = 0x903, Bay = 0x904, GravDrive = 0x905, Docker = 0x906, Weapon = 0x907, Hull = 0x908, Decoration = 0x909, EngineeringHab = 0x90A, GunFlip = 0x90B;
 
     public MadeUpGame()
     {
@@ -104,6 +104,12 @@ public sealed class MadeUpGame : IDisposable
             DamageTypes = [new() { DamageType = Key(0x01EDE8).ToLink<IDamageTypeGetter>(), Value = 1 }, new() { DamageType = Key(0x023190).ToLink<IDamageTypeGetter>(), Value = 58 }],
         });
         Part(mod, Weapon).Components.Add(new FormLinkDataComponent { Links = [new() { Keyword = Key(0x0179DD).ToNullableLink<IKeywordGetter>(), LinkedForm = Key(0x999).ToNullableLink<IStarfieldMajorRecordGetter>() }] });
+        // Two things that mods do: a hab that adds grav jump thrust, and a gun's variant with the Creation Kit's tag in its name.
+        Part(mod, EngineeringHab, value: 0x2BFAFD);
+        mod.ConstructibleObjects.Add(Recipe(0x923, Key(EngineeringHab), 0x29C471));
+        mod.ConstructibleObjects.Add(Recipe(0x924, Key(GravDrive), 0x29C474));
+        Part(mod, GunFlip).Components.AddRange([new FullNameComponent { Name = "<ID=000048F3>Made-Up Gun" },
+            new FormLinkDataComponent { Links = [new() { Keyword = Key(0x0179DD).ToNullableLink<IKeywordGetter>(), LinkedForm = Key(0x999).ToNullableLink<IStarfieldMajorRecordGetter>() }] }]);
         // A bay is known by its recipe, and a docker by a recipe that makes a list of variants.
         mod.ConstructibleObjects.Add(Recipe(0x920, Key(Bay), 0x29C470));
         mod.FormLists.Add(new FormList(Key(0x921), StarfieldRelease.Starfield) { EditorID = "DockerVariants", Items = { Key(Docker).ToLink<IStarfieldMajorRecordGetter>() } });

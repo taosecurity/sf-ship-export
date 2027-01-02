@@ -1,7 +1,7 @@
 <Project>
   <!-- Shared settings for every project in this repo. -->
   <PropertyGroup>
-    <Version>0.1.4</Version>
+    <Version>0.1.5</Version>
     <Authors>Richard Bejtlich</Authors>
     <Copyright>Copyright (c) Richard Bejtlich</Copyright>
     <!-- The product name: here and in ProductInfo.Name, nowhere else. -->

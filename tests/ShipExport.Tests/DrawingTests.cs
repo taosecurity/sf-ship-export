@@ -52,6 +52,138 @@ public sealed class DrawingTests(MadeUpGame game) : Sandbox, IClassFixture<MadeU
         Assert.Equal(4, (b - t + 1) / (double)(r - l + 1), 0.1);
     }
 
+    /// <summary>Intrinity Aeroworks' port cowl has a root turned by half. The game doesn't use that turn; the program did, and a
+    /// player saw a part that wasn't on the ship (2027-01-02).</summary>
+    [Fact]
+    public void A_turn_of_a_models_root_is_not_used()
+    {
+        MadeUpModel.WriteBox(At("meshes", "plain.nif"), 2, 4, 6);
+        MadeUpModel.WriteBox(At("meshes", "turned.nif"), 2, 4, 6, turned: true);
+        Assert.Equal(new Vector3(2, 4, 6), Model(Item("plain.nif", default)).Size, (x, y) => Vector3.Distance(x, y) < 0.01f);
+        Assert.Equal(new Vector3(2, 4, 6), Model(Item("turned.nif", default)).Size, (x, y) => Vector3.Distance(x, y) < 0.01f);
+    }
+
+    /// <summary>A player's ships had up to 128 million triangles, and the program refused more than 30 million (2027-01-02).</summary>
+    [Fact]
+    public void A_ship_with_over_30_million_triangles_looks_like_the_same_ship_with_few()
+    {
+        MadeUpModel.WriteBox(At("meshes", "few.nif"), 2, 3, 4);
+        MadeUpModel.WriteBox(At("meshes", "many.nif"), 2, 3, 4, times: 90_000);   // 1,080,000 triangles
+        ShipModel Ship(string model) => Model([.. Enumerable.Range(0, 30).Select(i => new SceneItem(model, "", new(i % 5 * 4, i * 2, i % 3), Straight, 1, i, new(8 * i, 250 - 8 * i, 100)))]);
+        var (few, many) = (Ship("few.nif"), Ship("many.nif"));
+        Assert.Equal(32_400_000, many.Triangles);
+        Assert.Equal((few.Size, few.Middle), (many.Size, many.Middle));
+        double scale = few.ScaleFor(40);
+        foreach (var lit in new[] { null, new HashSet<int> { 0, 14, 29 } })
+            Assert.Equal(few.Draw(ShipView.Of("tilted"), scale, 40, lit: lit).Rgba, many.Draw(ShipView.Of("tilted"), scale, 40, lit: lit).Rgba);
+    }
+
+    [Fact]
+    public void A_highlighted_part_is_orange_also_where_something_hides_it_and_the_rest_is_gray()
+    {
+        MadeUpModel.WriteBox(At("meshes", "box.nif"), 2, 2, 2);
+        MadeUpModel.WriteBox(At("meshes", "wall.nif"), 2, 2, 20);
+        // from port (-X): part 0 stands free, part 1 is behind the wall, which is part 2 and painted red
+        SceneItem Part(int part, string model, Vector3 at) => new(model, "", at, Straight, 1, part, new(255, 0, 0));
+        var model = Model(Part(0, "box.nif", new(0, 10, 0)), Part(1, "box.nif", new(10, 0, 0)), Part(2, "wall.nif", default));
+        double scale = model.ScaleFor(300);
+        var port = ShipView.Of("port");
+        static bool Orange(byte r, byte g, byte b) => r > g + 25 && g > b + 20;
+        (byte R, byte G, byte B) Middle(Picture p, float y, float z)   // the pixel of a place in the ship
+        {
+            var (x, row) = ((int)(150 + (Vector3.Dot(new(0, y, z), port.Basis()[0]) - Vector3.Dot(model.Middle, port.Basis()[0])) * scale), (int)(150 - (z - model.Middle.Z) * scale));
+            return (p.Rgba[4 * (row * 300 + x)], p.Rgba[4 * (row * 300 + x) + 1], p.Rgba[4 * (row * 300 + x) + 2]);
+        }
+        var free = model.Draw(port, scale, 300, lit: new HashSet<int> { 0 });
+        var hidden = model.Draw(port, scale, 300, lit: new HashSet<int> { 1 });
+        var (bright, through, wall, other) = (Middle(free, 10, 0), Middle(hidden, 0, 0), Middle(hidden, 0, 8), Middle(hidden, 10, 0));
+        Assert.True(Orange(bright.R, bright.G, bright.B), $"{bright}");
+        Assert.True(Orange(through.R, through.G, through.B) && through.R < bright.R - 30, $"{through}, and {bright} where nothing hides it");
+        foreach (var (r, g, b) in new[] { wall, other }) Assert.True(Math.Abs(r - b) < 20 && r > 20, $"({r}, {g}, {b}) isn't gray");
+        Assert.True(model.Shows(new HashSet<int> { 1 }) && !model.Shows(new HashSet<int> { 3 }));
+        // a picture without a highlight after that has the ship's own paint again
+        var plain = Middle(model.Draw(port, scale, 300), 0, 0);
+        Assert.True(plain.R > plain.G + 100, $"{plain}");
+    }
+
+    [Fact]
+    public void A_part_has_its_own_numbers_and_its_own_pictures()
+    {
+        using var g = new Game(game.Data);
+        var ship = ShipDesign.Read(System.Text.Encoding.UTF8.GetBytes(MadeUpGame.Ship), "test");
+        var facts = new ShipFacts(ship, g);
+        Assert.Equal(ship.Parts.Count, facts.Parts.Sum(p => p.Count));
+        var reactor = facts.Parts.Single(p => p.Name == "Part901");
+        Assert.Equal([1], reactor.Indexes);
+        Assert.Contains(new StatLine("class", "B"), reactor.Lines);
+        Assert.Contains(new StatLine("reactor power", "1"), reactor.Lines);
+        Assert.DoesNotContain(reactor.Lines, l => l.Label == "hull damage");
+        var gun = facts.Parts.Single(p => p.Indexes.Contains(7));   // the ship file's first weapon group
+        Assert.Contains(gun.Lines, l => l.Label == "hull damage");
+        var models = PartPictures.Of(ship, g);
+        Assert.Contains("no shape", Assert.Single(models.Draw(reactor, 128).Notes));   // only the hull of the made-up game has a model
+        var hull = facts.Parts.Single(p => p.Name == "Part908");
+        Assert.Equal([8], hull.Indexes);   // its place in the list, and not its number in the ship file, which is 40
+        var set = models.Draw(hull, 128);
+        Assert.Equal(ShipView.All.Select(v => v.Name).Order(), set.Pictures.Select(p => p.Name).Order());
+        Assert.Equal("tilted", set.Pictures[0].Name);
+        Assert.Equal([PartPictures.HowItLooks], set.Notes);
+        var files = ShipPictures.Save(set, ship, At("part"), hull.Name);
+        Assert.Equal(14, files.Count);
+        Assert.Contains(At("part", "Test Runner-Part908-tilted-white.png"), files);
+        foreach (var (png, paper) in new[] { (set.Pictures[0].Png, SKColors.Black), (set.Pictures[0].White, SKColors.White) })
+        {
+            using var page = Decoded(png);
+            Assert.Equal(paper, page.GetPixel(0, 0));
+            Assert.Contains(page.Pixels.Take(page.Width * page.Height / 2), c => c.Red > c.Blue + 60);   // the highlighted hull; the orange credit lines are at the bottom
+        }
+    }
+
+    [Theory]
+    [InlineData(@"Furniture\Chairs\Tech\Chair_Tech01.nif", true)]
+    [InlineData(@"meshes\SetDressing/Computer_Cabinets/Computer_Cabinet_Base01.nif", true)]
+    [InlineData(@"SetDressing\TrashBin.nif", true)]
+    [InlineData(@"Ships\Interior\ShipTable.nif", true)]
+    [InlineData(@"ships/industrial/interiors/perimetersmall\shpindintaddon_builtinbunk_aft_a01.nif", true)]
+    [InlineData(@"SetDressing\MachineKit\MacKitMedBase31.nif", false)]
+    [InlineData(@"Ships\Industrial\Interiors\PerimeterSmall\ShpIndIntPerSmFloorMid01.nif", false)]
+    [InlineData(@"Ships\Gen\Interiors\AddOn\ShpGenIntAddOn_DisplayScreenMountA01.nif", false)]
+    [InlineData(@"Ships\Modules\Cockpit\SMOD\SMOD_Cockpit_Taiyo_Samurai_INTERIOR.nif", false)]
+    public void Furniture_is_told_from_walls_and_floors(string model, bool furniture) => Assert.Equal(furniture, Furniture.Is(model));
+
+    [Fact]
+    public void A_deck_plan_shows_furniture_orange_and_the_floor_gray()
+    {
+        MadeUpModel.WriteBox(At("meshes", "Ships", "Floor.nif"), 6, 6, 0.1f);
+        MadeUpModel.WriteBox(At("meshes", "Furniture", "Chair.nif"), 1, 1, 1.6f);   // what is lower than 1.5 m is a roof of the deck below
+        MadeUpModel.WriteBox(At("meshes", "Furniture", "Mat.nif"), 1, 1, 0.05f);   // as low as the piece of floor under a built-in bunk
+        var model = ShipModel.Of([new(@"Ships\Floor.nif", "", default, Straight, 1, 0, null), new(@"Furniture\Chair.nif", "", new(2, 0, 0.8f), Straight, 1, 0, null),
+            new(@"Furniture\Mat.nif", "", new(-2, 0, 0.05f), Straight, 1, 0, null)], new ModelFiles([Dir]), plan: true, default);
+        var p = model.Draw(ShipView.Of("top"), model.ScaleFor(300), 300, floor: 0);
+        var orange = Box(p, (r, g, b) => r > b + 40);
+        Assert.InRange(orange.Left, 180, 270);   // the chair stands to starboard, which is on the right
+        var all = Box(p, (r, _, _) => r != 0);
+        Assert.Equal((all.Right - all.Left + 1) / 6.0, orange.Right - orange.Left + 1, 3.0);
+        var cut = PicturePage.Covered(p);
+        Assert.Equal((all.Right - all.Left + 1, all.Bottom - all.Top + 1), (cut.Width, cut.Height));
+    }
+
+    [Fact]
+    public void A_deck_plan_leaves_out_the_roofs_of_the_deck_below()
+    {
+        MadeUpModel.WriteBox(At("meshes", "hab.nif"), 4, 4, 3);
+        SceneItem Hab(int part, float x, float bottom) => new("hab.nif", "", new(x, 0, bottom + 1.5f), Straight, 1, part, null);
+        // the decks' floors are at 0 and 3.5: the first hab ends half a meter under the second deck's floor, and the second hab stands on it
+        var model = ShipModel.Of([Hab(0, -10, 0), Hab(1, 10, 3.5f)], new ModelFiles([Dir]), plan: true, default);
+        (int, int) Sides(float floor)
+        {
+            var b = Box(model.Draw(ShipView.Of("top"), model.ScaleFor(300), 300, floor), (r, _, _) => r != 0);
+            return (b.Left < 150 ? 1 : 0, b.Right > 150 ? 1 : 0);
+        }
+        Assert.Equal((1, 0), Sides(0));
+        Assert.Equal((0, 1), Sides(3.5f));
+    }
+
     [Fact]
     public void Every_cut_of_a_model_is_skipped_with_a_reason()
     {

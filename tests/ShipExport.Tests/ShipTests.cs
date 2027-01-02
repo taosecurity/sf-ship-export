@@ -236,6 +236,23 @@ public sealed class ShipTests(MadeUpGame game) : Sandbox, IClassFixture<MadeUpGa
         Assert.Contains("hull damage 1, shield damage 1, EM damage 58", Run("show", At("a.ship.json"), "--data", game.Data).Out);
     }
 
+    /// <summary>From issue 1: a mod's habs can add grav jump thrust, and another mod has tags in the names of its parts.</summary>
+    [Fact]
+    public void A_hab_with_thrust_is_no_grav_drive_and_variants_of_one_gun_are_one_line()
+    {
+        // The hab comes before the drive. One gun has its name from a ship file of an older version, and the other from the plugin.
+        var text = MadeUpGame.Ship.Replace("000903:Starfield.esm", "00090A:Starfield.esm")
+            .Replace("\"part\": \"000907:Starfield.esm\"", "\"part\": \"000907:Starfield.esm\", \"name\": \"<ID=00006E0D>Made-Up Gun\"").Replace("000908:Starfield.esm", "00090B:Starfield.esm");
+        var ship = ShipDesign.Read(System.Text.Encoding.UTF8.GetBytes(text), "test");
+        using var g = new Game(game.Data);
+        var facts = new ShipFacts(ship, g);
+        Assert.Equal(["Part905"], facts.Stats.Systems.Where(l => l.Label == "Grav drive").Select(l => l.Value));
+        Assert.DoesNotContain(facts.Stats.Systems, l => l.Value == "Part90A" || l.End == "can't jump");
+        Assert.DoesNotContain("2 grav drives", facts.Facts.Single(f => f.Label == "Jump range").Value);
+        Assert.Equal(["2 x Made-Up Gun"], facts.Stats.Weapons.Select(l => l.Value));
+        Assert.Equal(2, facts.Parts.Single(p => p.Name == "Made-Up Gun").Count);
+    }
+
     [Fact]
     public void Show_lists_the_equipment_modules_of_a_ship()
     {

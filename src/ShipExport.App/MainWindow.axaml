@@ -48,6 +48,8 @@
         <MenuItem x:Name="ExportPictures" Header="The shown ship's _renders (pictures)..." />
         <MenuItem x:Name="ExportMovie" Header="The shown ship's _movie..." />
         <MenuItem x:Name="ExportDecks" Header="The shown ship's _deck plans..." />
+        <MenuItem x:Name="ExportPart" Header="The highlighted p_art's pictures..." />
+        <MenuItem x:Name="ExportDetails" Header="The shown ship's details and _parts (text file)..." />
       </MenuItem>
       <MenuItem x:Name="ModMenu" Header="_Mod">
         <MenuItem x:Name="NewMod" Header="_New mod from the checked ships..." />
@@ -172,18 +174,27 @@
             </ListBox>
           </TabItem>
           <TabItem x:Name="PartTab" Header="Parts">
-            <ListBox x:Name="Parts" Classes="dense" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-              <ListBox.DataTemplates>
-                <DataTemplate DataType="app:NoteLine"><TextBlock Text="{Binding Text}" TextWrapping="Wrap" /></DataTemplate>
-                <DataTemplate DataType="app:PartLine">
-                  <Grid ColumnDefinitions="50,3*,2*">
-                    <TextBlock Text="{Binding Count}" />
-                    <TextBlock Grid.Column="1" Text="{Binding Name}" TextWrapping="Wrap" Margin="0,0,8,0" />
-                    <TextBlock Grid.Column="2" Classes="quiet" Text="{Binding Plugin}" TextTrimming="CharacterEllipsis" />
-                  </Grid>
-                </DataTemplate>
-              </ListBox.DataTemplates>
-            </ListBox>
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" MinWidth="120" />
+                <ColumnDefinition Width="4" />
+                <ColumnDefinition Width="3*" MinWidth="120" />
+              </Grid.ColumnDefinitions>
+              <ListBox x:Name="Parts" Classes="dense" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.DataTemplates>
+                  <DataTemplate DataType="app:NoteLine"><TextBlock Text="{Binding Text}" TextWrapping="Wrap" /></DataTemplate>
+                  <DataTemplate DataType="app:PartLine">
+                    <Grid ColumnDefinitions="50,3*,2*">
+                      <TextBlock Text="{Binding Count}" />
+                      <TextBlock Grid.Column="1" Text="{Binding Name}" TextWrapping="Wrap" Margin="0,0,8,0" />
+                      <TextBlock Grid.Column="2" Classes="quiet" Text="{Binding Plugin}" TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.DataTemplates>
+              </ListBox>
+              <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
+              <app:PicturePane x:Name="PartPictures" Grid.Column="2" />
+            </Grid>
           </TabItem>
         </TabControl>
       </DockPanel>

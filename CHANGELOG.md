@@ -10,7 +10,7 @@
 
 **Deck plans are easier to read.** A deck plan shows the inside of one deck from above, without its roof. Most furniture is now orange, and the rest is gray. Each deck fills its own picture.
 
-**The window says when ships aren't listed.** The line at the bottom counts your ships that have no part list, and says how to see them.
+**The window says when ships aren't listed.** The line at the bottom counts your ships that can't be exported, and says how to see them.
 
 ### Fixes
 

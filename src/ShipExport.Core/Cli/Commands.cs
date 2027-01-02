@@ -318,7 +318,7 @@ public sealed class Commands(TextWriter output, TextWriter error, Logger log, Ap
         using var game = new Game(o["--data"]);
         var ship = Design(entry, null);
         var folder = OutputFile.Folder(o["--out"]!);
-        Note("Drawing the movie. It takes about a minute.");
+        Note("Drawing the movie. It takes about a minute, and can take more than ten for a ship with over 100 million triangles.");
         var movie = ShipMovie.Of(ship, game, new(ship, game), cancel);
         foreach (var n in movie.Notes) Note(n);
         Print(movie.Save(folder, null, cancel));

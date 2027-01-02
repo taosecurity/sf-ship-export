@@ -219,6 +219,29 @@ public sealed class DrawingTests(MadeUpGame game) : Sandbox, IClassFixture<MadeU
     }
 
     [Fact]
+    public void A_deck_fills_its_own_page_and_the_scale_bar_fits_it()
+    {
+        using var g = new Game(game.Data);
+        var ship = ShipDesign.Read(System.Text.Encoding.UTF8.GetBytes(MadeUpGame.Ship), "test");
+        using var page = Decoded(ShipPictures.Decks(ship, g, 512).Pictures.Single(p => p.Name == "deck1").Png);
+        // the part is turned, so the widest thing on the page is the floor's side of 6 m
+        int Widest(int y) => Longest(page.Width, x => page.GetPixel(x, y) != SKColors.Black);
+        int floor = Enumerable.Range(0, page.Height).Max(Widest), below = Enumerable.Range(0, page.Height).Last(y => Widest(y) == floor) + 1;
+        Assert.InRange(floor, 0.9 * 512, 0.94 * 512);
+        int bar = Enumerable.Range(below, page.Height - below).Max(row => Longest(page.Width, x => page.GetPixel(x, row) == new SKColor(212, 212, 212)));
+        double meters = bar * 6.0 / floor;
+        Assert.True(meters > 0.9 && Math.Abs(meters - Math.Round(meters)) < 0.04, $"the scale bar is {meters:F2} m long");
+    }
+
+    /// <summary>The longest unbroken run of numbers for which this is true.</summary>
+    static int Longest(int count, Func<int, bool> on)
+    {
+        var (best, run) = (0, 0);
+        for (int i = 0; i < count; i++) best = Math.Max(best, run = on(i) ? run + 1 : 0);
+        return best;
+    }
+
+    [Fact]
     public void A_movie_says_which_models_are_missing()
     {
         MadeUpModel.WriteBox(At("meshes", "box.nif"), 1, 1, 1);

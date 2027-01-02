@@ -254,6 +254,20 @@ public sealed class ShipTests(MadeUpGame game) : Sandbox, IClassFixture<MadeUpGa
     }
 
     [Fact]
+    public void A_hab_with_power_thrust_and_shield_health_is_no_reactor_engine_or_shield()
+    {
+        var text = MadeUpGame.Ship.Replace("000903:Starfield.esm", "00090D:Starfield.esm").Replace("000908:Starfield.esm", "00090C:Starfield.esm");
+        using var g = new Game(game.Data);
+        var facts = new ShipFacts(ShipDesign.Read(System.Text.Encoding.UTF8.GetBytes(text), "test"), g);
+        string[] Of(string label) => [.. facts.Stats.Systems.Where(l => l.Label == label).Select(l => l.Value)];
+        Assert.Equal(["Part901"], Of("Reactor"));
+        Assert.Equal(["Part902"], Of("Engines"));
+        Assert.Equal(["Part90C"], Of("Shield"));
+        Assert.DoesNotContain(facts.Stats.Systems, l => l.Value == "Part90D");
+        Assert.Equal("B", facts.Class);
+    }
+
+    [Fact]
     public void Show_lists_the_equipment_modules_of_a_ship()
     {
         File.WriteAllText(At("a.ship.json"), MadeUpGame.Ship);

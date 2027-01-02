@@ -42,6 +42,7 @@ sf-ship-export show MySave.sfs --ship "Star Runner" --json
 sf-ship-export export MySave.sfs --ship "Star Runner" --designer "Sam Coe" --out MyShips
 sf-ship-export export Saves --no-names --out MyShips
 sf-ship-export draw "Star Runner.ship.json" --size 512 --out Pictures
+sf-ship-export draw "Star Runner.ship.json" --decks --out Plans
 sf-ship-export movie MySave.sfs --ship "Star Runner" --out Movies
 sf-ship-export build MyMod --data "D:\Games\Starfield\Data"
 sf-ship-export build MyMod --out Built
@@ -50,7 +51,8 @@ sf-ship-export paths
 ```
 
 `draw` writes each picture twice, on black and on white. The white one's name ends in `-white.png`.
-`movie` takes about a minute for a large ship. `--ship` takes a name or the form ID that `list` shows. When two ships in
+With `--decks` it draws the deck plans, one picture for each deck and one with all of them.
+`movie` takes about a minute for a large ship, and can take more than ten for one with over 100 million triangles. `--ship` takes a name or the form ID that `list` shows. When two ships in
 saves have the same name, use the form ID. For two ship files of one name, give only the file that you want.
 
 ## 6. A mod project

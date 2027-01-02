@@ -61,7 +61,7 @@ public sealed class WindowTests(MadeUpGame game) : Sandbox, IClassFixture<MadeUp
         await Wait(w.OpenAsync([At("saves")]));
         Assert.Equal([false], w.Rows.Select(r => r.CanExport));
         Assert.Equal("None of these ships can be exported. Press F1 to see which ships work.", Message(w));
-        Assert.StartsWith("0 of 1 ship(s) listed, 0 checked. 1 of your ships has no part list: choose All my ships to see it. Read 1 save(s)", Find<TextBlock>(w, "Status").Text);
+        Assert.StartsWith("0 of 1 ship(s) listed, 0 checked. 1 of your ships can't be exported: choose All my ships to see it. Read 1 save(s)", Find<TextBlock>(w, "Status").Text);
         Find<ComboBox>(w, "ShowBox").SelectedIndex = 1;
         Dispatcher.UIThread.RunJobs();
         Assert.StartsWith("1 of 1 ship(s) listed, 0 checked. Read 1 save(s)", Find<TextBlock>(w, "Status").Text);

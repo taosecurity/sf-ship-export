@@ -92,7 +92,7 @@ Each picture and deck plan is saved twice. One is on black, and one is on white 
 in `-white`.
 
 If a ship is missing, choose **All my ships** above the list. The line at the bottom of the window says how many of your
-ships have no part list. A ship that shows "no part list" there can't be exported,
+ships can't be exported. A ship that shows "no part list" there can't be exported,
 and its name usually shows as "(no name)". The save holds a list of parts for a ship that you changed in the ship
 builder. Change something there, save, and open the new save.
 
@@ -100,7 +100,7 @@ The window is dark at the first start. **View, Dark theme** changes that. **View
 and the rows.
 
 The movie is an MP4 file of 20 seconds, 1920 by 1080 pixels, without sound. Saving one takes about a minute for a large
-ship. Windows writes it with its own encoder, and an N edition of Windows needs the Media Feature Pack for that. On Linux
+ship, and can take more than ten minutes for a ship with over 100 million triangles. Windows writes it with its own encoder, and an N edition of Windows needs the Media Feature Pack for that. On Linux
 it needs `ffmpeg`, from your package manager.
 
 ## Building a mod

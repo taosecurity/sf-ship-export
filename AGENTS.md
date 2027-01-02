@@ -51,7 +51,7 @@ sf-ship-export paths
 ```
 
 `draw` writes each picture twice, on black and on white. The white one's name ends in `-white.png`.
-With `--decks` it draws the deck plans, one picture for each deck and one with all of them.
+With `--decks` it draws the deck plans, one picture for each deck and, when there are two or more, one with all of them.
 `movie` takes about a minute for a large ship, and can take more than ten for one with over 100 million triangles. `--ship` takes a name or the form ID that `list` shows. When two ships in
 saves have the same name, use the form ID. For two ship files of one name, give only the file that you want.
 

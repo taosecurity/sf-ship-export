@@ -256,12 +256,13 @@ public sealed class ShipTests(MadeUpGame game) : Sandbox, IClassFixture<MadeUpGa
     [Fact]
     public void A_hab_with_power_thrust_and_shield_health_is_no_reactor_engine_or_shield()
     {
-        var text = MadeUpGame.Ship.Replace("000903:Starfield.esm", "00090D:Starfield.esm").Replace("000908:Starfield.esm", "00090C:Starfield.esm");
+        var text = MadeUpGame.Ship.Replace("000903:Starfield.esm", "00090D:Starfield.esm").Replace("000908:Starfield.esm", "00090C:Starfield.esm")
+            .Replace("000901:Starfield.esm", "00090E:Starfield.esm").Replace("000902:Starfield.esm", "00090F:Starfield.esm");
         using var g = new Game(game.Data);
         var facts = new ShipFacts(ShipDesign.Read(System.Text.Encoding.UTF8.GetBytes(text), "test"), g);
         string[] Of(string label) => [.. facts.Stats.Systems.Where(l => l.Label == label).Select(l => l.Value)];
-        Assert.Equal(["Part901"], Of("Reactor"));
-        Assert.Equal(["Part902"], Of("Engines"));
+        Assert.Equal(["Part90E"], Of("Reactor"));
+        Assert.Equal(["Part90F"], Of("Engines"));
         Assert.Equal(["Part90C"], Of("Shield"));
         Assert.DoesNotContain(facts.Stats.Systems, l => l.Value == "Part90D");
         Assert.Equal("B", facts.Class);

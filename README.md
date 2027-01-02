@@ -190,7 +190,7 @@ These are the limits of this version.
 The program only reads your saves and the game, and it sends nothing. A link opens in your browser, and only when you
 click it. See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
 
-These steps remove the program. Your ship files, pictures, and mod projects stay where you put them.
+These steps remove the program. Your ship files, pictures, movies, text files, and mod projects stay where you put them.
 
 1. Run `.\sf-ship-export paths` in the program's folder. On Linux, run `./sf-ship-export paths`. It shows where the
    settings, the logs, and the kept pictures are.

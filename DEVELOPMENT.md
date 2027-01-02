@@ -52,7 +52,7 @@ a package, update `NOTICE` and `licenses/`: the second command fails when a pack
 ## Rules the code keeps
 
 - It never writes to a save or to the game's Data folder.
-- A character's name and a save's name never go into a ship file, picture, plugin, README or log.
+- A character's name and a save's name never go into a ship file, picture, movie, text file with a ship's details, plugin, README or log.
 - An update keeps every ship's record numbers. A build drops a ship only when the person says so, and then no other ship ever gets that ship's numbers.
 - One file writes a movie's bytes, with Windows' own encoder or the installed `ffmpeg` on Linux: `src/ShipExport.Core/Drawing/MovieFile.cs`.
 - One file calls the ship builder of the BuildKit package: `src/ShipExport.Core/Build/Builder.cs`.

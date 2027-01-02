@@ -18,7 +18,7 @@ public sealed class MadeUpGame : IDisposable
 
     public static FormKey Key(uint id) => new(ModKey.FromFileName("Starfield.esm"), id);
 
-    public const uint Cockpit = 0x900, Reactor = 0x901, Engine = 0x902, Gear = 0x903, Bay = 0x904, GravDrive = 0x905, Docker = 0x906, Weapon = 0x907, Hull = 0x908, Decoration = 0x909, EngineeringHab = 0x90A, GunFlip = 0x90B, Shield = 0x90C, PoweredHab = 0x90D;
+    public const uint Cockpit = 0x900, Reactor = 0x901, Engine = 0x902, Gear = 0x903, Bay = 0x904, GravDrive = 0x905, Docker = 0x906, Weapon = 0x907, Hull = 0x908, Decoration = 0x909, EngineeringHab = 0x90A, GunFlip = 0x90B, Shield = 0x90C, PoweredHab = 0x90D, MenuReactor = 0x90E, MenuEngine = 0x90F;
 
     public MadeUpGame()
     {
@@ -108,12 +108,15 @@ public sealed class MadeUpGame : IDisposable
         Part(mod, EngineeringHab, value: 0x2BFAFD);
         mod.ConstructibleObjects.Add(Recipe(0x923, Key(EngineeringHab), 0x29C471));
         mod.ConstructibleObjects.Add(Recipe(0x924, Key(GravDrive), 0x29C474));
-        // A hab that adds reactor power, thrust and shield health, and the parts that the ship builder's menu calls a reactor, an engine and a shield.
-        Part(mod, PoweredHab).Components.Add(new PropertySheetComponent { Properties = [.. new uint[] { 0x001018, 0x00ACDC, 0x24A05F }.Select(v => new ObjectProperty { ActorValue = Key(v).ToLink<IActorValueInformationGetter>(), Value = 1 })] });
+        // A hab that adds more reactor power, thrust and shield health than the parts have, and the parts that the ship builder's menu calls a reactor, an engine and a shield.
+        // The other reactor and engine aren't in the menu: their own records tell what they are.
+        Part(mod, PoweredHab).Components.Add(new PropertySheetComponent { Properties = [.. new uint[] { 0x001018, 0x00ACDC, 0x24A05F }.Select(v => new ObjectProperty { ActorValue = Key(v).ToLink<IActorValueInformationGetter>(), Value = 2 })] });
         Part(mod, Shield, value: 0x24A05F);
+        Part(mod, MenuReactor, value: 0x001018, keyword: 0x26FE56);
+        Part(mod, MenuEngine, value: 0x00ACDC);
         mod.ConstructibleObjects.Add(Recipe(0x925, Key(PoweredHab), 0x29C471));
-        mod.ConstructibleObjects.Add(Recipe(0x926, Key(Reactor), 0x29C475));
-        mod.ConstructibleObjects.Add(Recipe(0x927, Key(Engine), 0x29C46D));
+        mod.ConstructibleObjects.Add(Recipe(0x926, Key(MenuReactor), 0x29C475));
+        mod.ConstructibleObjects.Add(Recipe(0x927, Key(MenuEngine), 0x29C46D));
         mod.ConstructibleObjects.Add(Recipe(0x928, Key(Shield), 0x29C476));
         Part(mod, GunFlip).Components.AddRange([new FullNameComponent { Name = "<ID=000048F3>Made-Up Gun" },
             new FormLinkDataComponent { Links = [new() { Keyword = Key(0x0179DD).ToNullableLink<IKeywordGetter>(), LinkedForm = Key(0x999).ToNullableLink<IStarfieldMajorRecordGetter>() }] }]);
